@@ -18,6 +18,8 @@ import { toast } from '@/hooks/use-toast';
 import { User, Course } from '@/types';
 
 export default function AdminDashboard() {
+  const quizzes = useQuizzes();
+  const attempts = useQuizAttempts();
   const [searchQuery, setSearchQuery] = useState('');
   const [deptFilter, setDeptFilter] = useState('all');
 
