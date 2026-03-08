@@ -220,10 +220,11 @@ export default function AdminDashboard() {
         )}
 
         <Tabs defaultValue="students">
-          <TabsList>
+          <TabsList className="flex-wrap">
             <TabsTrigger value="students">Students ({filteredStudents.length})</TabsTrigger>
             <TabsTrigger value="teachers">Teachers ({filteredTeachers.length})</TabsTrigger>
             <TabsTrigger value="courses">Courses ({filteredCourses.length})</TabsTrigger>
+            <TabsTrigger value="quizzes">Quizzes ({quizzes.length})</TabsTrigger>
             <TabsTrigger value="departments">Departments</TabsTrigger>
           </TabsList>
 
