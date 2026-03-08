@@ -4,7 +4,7 @@ import { CourseCard } from '@/components/CourseCard';
 import { PerformanceTrendChart } from '@/components/charts/AnalyticsCharts';
 import { DailyGoals, StudyStreak } from '@/components/InteractiveWidgets';
 import { courses, quizzes, activities, leaderboard, weakTopics, currentUser } from '@/data/mockData';
-import { BookOpen, CheckCircle, Trophy, Flame, Brain, Target, Lightbulb, Clock, ChevronRight, Star, Zap } from 'lucide-react';
+import { BookOpen, CheckCircle, Trophy, Flame, Brain, Target, Lightbulb, Clock, ChevronRight, Star, Zap, Sparkles } from 'lucide-react';
 import { Progress } from '@/components/ui/progress';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
@@ -18,24 +18,32 @@ export default function StudentDashboard() {
   return (
     <DashboardLayout>
       <div className="space-y-6 max-w-7xl mx-auto">
-        {/* Welcome */}
-        <div className="gradient-bg rounded-2xl p-6 md:p-8 text-primary-foreground relative overflow-hidden">
-          <div className="absolute top-0 right-0 w-64 h-64 bg-white/5 rounded-full -translate-y-1/2 translate-x-1/2" />
-          <div className="absolute bottom-0 left-0 w-32 h-32 bg-white/5 rounded-full translate-y-1/2 -translate-x-1/2" />
-          <div className="relative flex flex-col md:flex-row md:items-center justify-between gap-4">
-            <div>
-              <h1 className="font-display text-2xl md:text-3xl font-bold">Welcome back, {currentUser.name}! 👋</h1>
-              <p className="mt-1 opacity-90">Continue your learning journey. You're on a great streak!</p>
-              <div className="flex gap-2 mt-3">
-                <Badge className="bg-white/20 text-white border-0"><Zap className="w-3 h-3 mr-1" /> Level 12</Badge>
-                <Badge className="bg-white/20 text-white border-0"><Trophy className="w-3 h-3 mr-1" /> 880 XP</Badge>
-              </div>
-            </div>
-            <div className="flex items-center gap-2 bg-white/20 backdrop-blur-sm rounded-xl px-4 py-3">
-              <Flame className="w-6 h-6" />
+        {/* Welcome Hero */}
+        <div className="relative rounded-3xl overflow-hidden">
+          <div className="gradient-bg p-6 md:p-8 relative">
+            <div className="absolute top-0 right-0 w-72 h-72 bg-white/5 rounded-full -translate-y-1/3 translate-x-1/4" />
+            <div className="absolute bottom-0 left-1/3 w-40 h-40 bg-white/5 rounded-full translate-y-1/2" />
+            <div className="absolute top-1/2 right-1/4 w-20 h-20 bg-white/10 rounded-full animate-float" />
+            <div className="relative flex flex-col md:flex-row md:items-center justify-between gap-4">
               <div>
-                <span className="font-bold text-lg">7</span>
-                <p className="text-xs opacity-80">Day Streak!</p>
+                <div className="flex items-center gap-2 mb-2">
+                  <Sparkles className="w-5 h-5 text-primary-foreground/80" />
+                  <span className="text-primary-foreground/70 text-sm font-medium">Good morning!</span>
+                </div>
+                <h1 className="font-display text-2xl md:text-3xl font-bold text-primary-foreground">Welcome back, {currentUser.name}! 👋</h1>
+                <p className="mt-2 text-primary-foreground/80">You're making great progress. Keep up the momentum!</p>
+                <div className="flex gap-2 mt-4">
+                  <Badge className="bg-white/15 text-white border-white/20 backdrop-blur-sm"><Zap className="w-3 h-3 mr-1" /> Level 12</Badge>
+                  <Badge className="bg-white/15 text-white border-white/20 backdrop-blur-sm"><Trophy className="w-3 h-3 mr-1" /> 880 XP</Badge>
+                  <Badge className="bg-white/15 text-white border-white/20 backdrop-blur-sm"><Star className="w-3 h-3 mr-1 fill-white" /> Top 15%</Badge>
+                </div>
+              </div>
+              <div className="flex items-center gap-3 bg-white/15 backdrop-blur-sm rounded-2xl px-5 py-4 border border-white/10">
+                <Flame className="w-8 h-8 text-primary-foreground" />
+                <div>
+                  <span className="font-display font-bold text-2xl text-primary-foreground">7</span>
+                  <p className="text-xs text-primary-foreground/70">Day Streak!</p>
+                </div>
               </div>
             </div>
           </div>
@@ -43,158 +51,168 @@ export default function StudentDashboard() {
 
         {/* Stats */}
         <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
-          <StatCard title="Courses Enrolled" value={enrolledCourses.length} icon={BookOpen} trend={{ value: 12, positive: true }} />
-          <StatCard title="Lessons Completed" value={67} subtitle="of 118 total" icon={CheckCircle} trend={{ value: 8, positive: true }} />
-          <StatCard title="Avg Quiz Score" value={`${avgScore}%`} icon={Trophy} trend={{ value: 5, positive: true }} />
-          <StatCard title="Study Streak" value="7 days" icon={Flame} trend={{ value: 40, positive: true }} />
+          <StatCard title="Courses Enrolled" value={enrolledCourses.length} icon={BookOpen} trend={{ value: 12, positive: true }} gradient="primary" />
+          <StatCard title="Lessons Done" value={67} subtitle="of 118 total" icon={CheckCircle} trend={{ value: 8, positive: true }} gradient="cool" />
+          <StatCard title="Quiz Average" value={`${avgScore}%`} icon={Trophy} trend={{ value: 5, positive: true }} gradient="warm" />
+          <StatCard title="Study Streak" value="7 days" icon={Flame} trend={{ value: 40, positive: true }} gradient="primary" />
         </div>
 
         <div className="grid lg:grid-cols-3 gap-6">
           {/* Continue Learning */}
-          <div className="lg:col-span-2 space-y-4">
+          <div className="lg:col-span-2 space-y-5">
             <div className="flex items-center justify-between">
               <h2 className="font-display font-bold text-lg">Continue Learning</h2>
-              <a href="/courses" className="text-sm text-primary flex items-center gap-1 hover:underline">View all <ChevronRight className="w-3 h-3" /></a>
+              <a href="/courses" className="text-sm text-primary font-medium flex items-center gap-1 hover:gap-2 transition-all">View all <ChevronRight className="w-3 h-3" /></a>
             </div>
             <div className="space-y-3">
-              {enrolledCourses.slice(0, 3).map(course => (
-                <div key={course.id} className="stat-card flex items-center gap-4 group cursor-pointer" onClick={() => window.location.href = `/courses/${course.id}`}>
-                  <div className="w-12 h-12 rounded-lg gradient-bg flex items-center justify-center flex-shrink-0 group-hover:scale-105 transition-transform">
-                    <BookOpen className="w-6 h-6 text-primary-foreground" />
+              {enrolledCourses.slice(0, 3).map((course, i) => (
+                <div key={course.id} className="stat-card flex items-center gap-4 group cursor-pointer"
+                  onClick={() => window.location.href = `/courses/${course.id}`}
+                  style={{ animationDelay: `${i * 0.1}s` }}>
+                  <div className={`w-12 h-12 rounded-xl flex items-center justify-center flex-shrink-0 group-hover:scale-110 transition-transform duration-300 ${
+                    i === 0 ? 'gradient-bg' : i === 1 ? 'gradient-cool' : 'gradient-warm'
+                  }`}>
+                    <BookOpen className="w-5 h-5 text-primary-foreground" />
                   </div>
                   <div className="flex-1 min-w-0">
-                    <h4 className="font-medium text-sm truncate">{course.title}</h4>
-                    <p className="text-xs text-muted-foreground">{course.completedLessons}/{course.totalLessons} lessons</p>
-                    <Progress value={course.progress} className="h-1.5 mt-1.5" />
+                    <h4 className="font-medium text-sm truncate group-hover:text-primary transition-colors">{course.title}</h4>
+                    <p className="text-xs text-muted-foreground mt-0.5">{course.completedLessons}/{course.totalLessons} lessons • {course.instructor}</p>
+                    <Progress value={course.progress} className="h-1.5 mt-2" />
                   </div>
                   <div className="text-right">
-                    <span className="text-sm font-semibold text-primary">{course.progress}%</span>
-                    <Button size="sm" variant="outline" className="mt-1 text-xs h-7 block">Resume</Button>
+                    <span className="text-lg font-display font-bold text-primary">{course.progress}%</span>
+                    <Button size="sm" variant="outline" className="mt-1 text-xs h-7 border-primary/20 hover:bg-primary hover:text-primary-foreground transition-all block">Resume</Button>
                   </div>
                 </div>
               ))}
             </div>
 
-            {/* Performance Chart */}
             <PerformanceTrendChart />
 
-            {/* Quiz Scores with interactive expand */}
+            {/* Quiz Scores */}
             <div>
               <h2 className="font-display font-bold text-lg mb-4">Recent Quiz Scores</h2>
               <div className="grid sm:grid-cols-2 gap-3">
-                {quizzes.map(q => (
-                  <div key={q.id} className="stat-card cursor-pointer" onClick={() => setExpandedQuiz(expandedQuiz === q.id ? null : q.id)}>
-                    <h4 className="font-medium text-sm">{q.title}</h4>
-                    <div className="flex items-end justify-between mt-2">
-                      <div>
-                        <span className="text-2xl font-display font-bold">{q.score}</span>
-                        <span className="text-muted-foreground text-sm">/{q.maxScore}</span>
+                {quizzes.map(q => {
+                  const pct = Math.round(((q.score || 0) / q.maxScore) * 100);
+                  return (
+                    <div key={q.id} className="stat-card cursor-pointer" onClick={() => setExpandedQuiz(expandedQuiz === q.id ? null : q.id)}>
+                      <h4 className="font-medium text-sm">{q.title}</h4>
+                      <div className="flex items-end justify-between mt-2">
+                        <div>
+                          <span className="text-3xl font-display font-bold">{q.score}</span>
+                          <span className="text-muted-foreground text-sm">/{q.maxScore}</span>
+                        </div>
+                        <Badge className={pct >= 80 ? 'gradient-bg border-0 text-primary-foreground' : ''} variant={pct >= 80 ? 'default' : 'secondary'}>
+                          {pct}%
+                        </Badge>
                       </div>
-                      <Badge variant={((q.score || 0) / q.maxScore) >= 0.8 ? 'default' : 'secondary'}>
-                        {Math.round(((q.score || 0) / q.maxScore) * 100)}%
-                      </Badge>
+                      <Progress value={pct} className="h-2 mt-3" />
+                      {expandedQuiz === q.id && (
+                        <div className="mt-3 pt-3 border-t border-border text-xs text-muted-foreground space-y-1 animate-fade-in">
+                          <p>Questions: {q.totalQuestions}</p>
+                          <p>Correct: {q.score}/{q.maxScore}</p>
+                          {q.completedAt && <p>Completed: {q.completedAt}</p>}
+                          <Button size="sm" variant="outline" className="mt-2 text-xs h-7">Review Answers</Button>
+                        </div>
+                      )}
                     </div>
-                    <Progress value={((q.score || 0) / q.maxScore) * 100} className="h-1.5 mt-2" />
-                    {expandedQuiz === q.id && (
-                      <div className="mt-3 pt-3 border-t border-border text-xs text-muted-foreground space-y-1 animate-fade-in">
-                        <p>Questions: {q.totalQuestions}</p>
-                        <p>Correct: {q.score}/{q.maxScore}</p>
-                        {q.completedAt && <p>Completed: {q.completedAt}</p>}
-                        <Button size="sm" variant="outline" className="mt-2 text-xs h-7">Review Answers</Button>
-                      </div>
-                    )}
-                  </div>
-                ))}
+                  );
+                })}
               </div>
             </div>
           </div>
 
           {/* Right Column */}
           <div className="space-y-4">
-            {/* Daily Goals */}
             <DailyGoals />
-
-            {/* Study Streak */}
             <StudyStreak />
 
             {/* AI Study Advisor */}
-            <div className="stat-card border-primary/20" id="advisor">
-              <div className="flex items-center gap-2 mb-4">
-                <div className="w-8 h-8 rounded-lg gradient-bg flex items-center justify-center">
-                  <Brain className="w-4 h-4 text-primary-foreground" />
+            <div className="stat-card border-primary/30 relative overflow-hidden" id="advisor">
+              <div className="absolute top-0 right-0 w-24 h-24 bg-primary/5 rounded-full -translate-y-1/2 translate-x-1/2" />
+              <div className="relative">
+                <div className="flex items-center gap-2 mb-4">
+                  <div className="w-8 h-8 rounded-xl gradient-bg flex items-center justify-center animate-pulse-glow">
+                    <Brain className="w-4 h-4 text-primary-foreground" />
+                  </div>
+                  <h3 className="font-display font-semibold">AI Study Advisor</h3>
+                  <Badge className="gradient-bg border-0 text-primary-foreground text-[10px]">AI</Badge>
                 </div>
-                <h3 className="font-display font-semibold">AI Study Advisor</h3>
-                <Badge variant="secondary" className="text-xs">AI</Badge>
-              </div>
-              <div className="space-y-3">
-                <div>
-                  <p className="text-xs font-medium text-muted-foreground mb-2 flex items-center gap-1"><Target className="w-3 h-3" /> Weak Topics</p>
-                  {weakTopics.map(t => (
-                    <div key={t.topic} className="mb-2">
-                      <div className="flex justify-between text-xs mb-0.5">
-                        <span>{t.topic}</span>
-                        <span className="text-destructive">{t.confidence}%</span>
+                <div className="space-y-3">
+                  <div>
+                    <p className="text-xs font-semibold text-muted-foreground mb-2 flex items-center gap-1 uppercase tracking-wider"><Target className="w-3 h-3" /> Weak Topics</p>
+                    {weakTopics.map(t => (
+                      <div key={t.topic} className="mb-2.5">
+                        <div className="flex justify-between text-xs mb-1">
+                          <span className="font-medium">{t.topic}</span>
+                          <span className="text-destructive font-semibold">{t.confidence}%</span>
+                        </div>
+                        <Progress value={t.confidence} className="h-1.5" />
                       </div>
-                      <Progress value={t.confidence} className="h-1" />
+                    ))}
+                  </div>
+                  <div>
+                    <p className="text-xs font-semibold text-muted-foreground mb-2 flex items-center gap-1 uppercase tracking-wider"><Lightbulb className="w-3 h-3" /> Suggestions</p>
+                    {weakTopics.map(t => (
+                      <p key={t.topic} className="text-xs text-muted-foreground mb-1.5 pl-3 border-l-2 border-primary/30">
+                        {t.suggestion}
+                      </p>
+                    ))}
+                  </div>
+                  <div>
+                    <p className="text-xs font-semibold text-muted-foreground mb-2 uppercase tracking-wider">Recommended</p>
+                    <div className="flex gap-2 flex-wrap">
+                      <Badge variant="outline" className="text-xs cursor-pointer hover:bg-accent transition-colors border-primary/20">Advanced DSA</Badge>
+                      <Badge variant="outline" className="text-xs cursor-pointer hover:bg-accent transition-colors border-primary/20">Algo Design</Badge>
+                      <Badge variant="outline" className="text-xs cursor-pointer hover:bg-accent transition-colors border-primary/20">System Design</Badge>
                     </div>
-                  ))}
-                </div>
-                <div>
-                  <p className="text-xs font-medium text-muted-foreground mb-2 flex items-center gap-1"><Lightbulb className="w-3 h-3" /> Suggestions</p>
-                  {weakTopics.map(t => (
-                    <p key={t.topic} className="text-xs text-muted-foreground mb-1">• {t.suggestion}</p>
-                  ))}
-                </div>
-                <div>
-                  <p className="text-xs font-medium text-muted-foreground mb-2">Recommended Courses</p>
-                  <div className="flex gap-2 flex-wrap">
-                    <Badge variant="outline" className="text-xs cursor-pointer hover:bg-accent">Advanced DSA</Badge>
-                    <Badge variant="outline" className="text-xs cursor-pointer hover:bg-accent">Algo Design</Badge>
-                    <Badge variant="outline" className="text-xs cursor-pointer hover:bg-accent">System Design</Badge>
+                  </div>
+                  <div className="p-3 rounded-xl bg-primary/5 border border-primary/10 mt-2">
+                    <p className="text-xs text-primary font-medium cursor-pointer hover:underline flex items-center gap-1">
+                      <Sparkles className="w-3 h-3" /> Chat with AI Tutor for personalized help →
+                    </p>
                   </div>
                 </div>
-                <p className="text-xs text-primary font-medium mt-2 cursor-pointer hover:underline">
-                  💬 Chat with AI Tutor for personalized help →
-                </p>
               </div>
             </div>
 
             {/* Leaderboard */}
             <div className="stat-card">
-              <h3 className="font-display font-semibold mb-3 flex items-center gap-2"><Star className="w-4 h-4 text-warning" /> Leaderboard</h3>
-              <div className="space-y-2">
+              <h3 className="font-display font-semibold mb-3 flex items-center gap-2"><Star className="w-4 h-4 text-warning fill-warning" /> Leaderboard</h3>
+              <div className="space-y-1.5">
                 {leaderboard.map(l => (
-                  <div key={l.rank} className={`flex items-center gap-3 p-2 rounded-lg text-sm transition-colors hover:bg-accent/30 ${l.rank <= 3 ? 'bg-accent/50' : ''}`}>
-                    <span className={`w-6 h-6 rounded-full flex items-center justify-center text-xs font-bold ${
+                  <div key={l.rank} className={`flex items-center gap-3 p-2.5 rounded-xl text-sm transition-all hover:bg-accent/50 ${l.rank <= 3 ? 'bg-accent/30' : ''}`}>
+                    <span className={`w-7 h-7 rounded-lg flex items-center justify-center text-xs font-bold ${
                       l.rank === 1 ? 'gradient-bg text-primary-foreground' :
-                      l.rank === 2 ? 'bg-warning/20 text-warning' :
-                      l.rank === 3 ? 'bg-info/20 text-info' :
+                      l.rank === 2 ? 'gradient-warm text-primary-foreground' :
+                      l.rank === 3 ? 'gradient-cool text-primary-foreground' :
                       'bg-secondary text-muted-foreground'
                     }`}>{l.rank}</span>
                     <span className="flex-1 font-medium text-sm">{l.name}</span>
                     <div className="text-right">
-                      <span className="text-xs font-medium">{l.score} pts</span>
-                      <p className="text-[10px] text-muted-foreground flex items-center gap-0.5"><Flame className="w-2.5 h-2.5 text-warning" />{l.streak}d</p>
+                      <span className="text-xs font-semibold">{l.score}</span>
+                      <p className="text-[10px] text-muted-foreground flex items-center gap-0.5 justify-end"><Flame className="w-2.5 h-2.5 text-warning" />{l.streak}d</p>
                     </div>
                   </div>
                 ))}
               </div>
             </div>
 
-            {/* Activity Timeline */}
+            {/* Activity */}
             <div className="stat-card">
-              <h3 className="font-display font-semibold mb-3 flex items-center gap-2"><Clock className="w-4 h-4" /> Recent Activity</h3>
+              <h3 className="font-display font-semibold mb-3 flex items-center gap-2"><Clock className="w-4 h-4 text-primary" /> Recent Activity</h3>
               <div className="space-y-3 relative">
-                <div className="absolute left-3 top-2 bottom-2 w-px bg-border" />
+                <div className="absolute left-[11px] top-3 bottom-3 w-0.5 bg-gradient-to-b from-primary/30 via-primary/10 to-transparent" />
                 {activities.map(a => (
                   <div key={a.id} className="flex gap-3 text-sm relative">
-                    <div className="w-6 h-6 rounded-full bg-accent flex items-center justify-center flex-shrink-0 mt-0.5 z-10">
-                      <CheckCircle className="w-3 h-3 text-accent-foreground" />
+                    <div className="w-6 h-6 rounded-full bg-primary/10 flex items-center justify-center flex-shrink-0 mt-0.5 z-10 border-2 border-background">
+                      <CheckCircle className="w-3 h-3 text-primary" />
                     </div>
                     <div>
                       <p className="font-medium text-xs">{a.action}</p>
                       <p className="text-xs text-muted-foreground">{a.detail}</p>
-                      <p className="text-xs text-muted-foreground">{a.time}</p>
+                      <p className="text-[10px] text-muted-foreground/60 mt-0.5">{a.time}</p>
                     </div>
                   </div>
                 ))}
@@ -203,7 +221,7 @@ export default function StudentDashboard() {
           </div>
         </div>
 
-        {/* Enrolled Courses Grid */}
+        {/* Enrolled Courses */}
         <div>
           <h2 className="font-display font-bold text-lg mb-4">Enrolled Courses</h2>
           <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-4">
