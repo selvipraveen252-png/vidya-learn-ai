@@ -427,6 +427,7 @@ export default function AdminDashboard() {
             </div>
           </TabsContent>
 
+          <TabsContent value="departments" className="mt-4">
             <div className="stat-card">
               <div className="flex items-center justify-between mb-4">
                 <h3 className="font-display font-semibold">Manage Departments</h3>
