@@ -39,20 +39,6 @@ export default function Login() {
           </div>
           <h1 className="font-display text-4xl font-bold mb-5 leading-tight">AI-Powered Learning for Engineering Excellence</h1>
           <p className="text-lg opacity-80 leading-relaxed">Personalized learning paths, smart recommendations, and real-time progress tracking.</p>
-          <div className="flex gap-3 mt-8">
-            <div className="bg-white/10 backdrop-blur-sm rounded-xl px-4 py-3 border border-white/10">
-              <p className="text-2xl font-display font-bold">1200+</p>
-              <p className="text-xs opacity-60">Students</p>
-            </div>
-            <div className="bg-white/10 backdrop-blur-sm rounded-xl px-4 py-3 border border-white/10">
-              <p className="text-2xl font-display font-bold">50+</p>
-              <p className="text-xs opacity-60">Courses</p>
-            </div>
-            <div className="bg-white/10 backdrop-blur-sm rounded-xl px-4 py-3 border border-white/10">
-              <p className="text-2xl font-display font-bold">95%</p>
-              <p className="text-xs opacity-60">Success Rate</p>
-            </div>
-          </div>
         </div>
       </div>
       <div className="flex-1 flex items-center justify-center p-8">
