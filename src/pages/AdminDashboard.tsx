@@ -2,8 +2,10 @@ import { useState } from 'react';
 import { DashboardLayout } from '@/layouts/DashboardLayout';
 import { StatCard } from '@/components/StatCard';
 import { students as initialStudents, teachers as initialTeachers, courses as initialCourses, departments } from '@/data/mockData';
+import { quizStore } from '@/data/quizStore';
+import { useQuizzes, useQuizAttempts } from '@/hooks/useQuizStore';
 import { PerformanceTrendChart, CourseCompletionChart, QuizDistributionChart, EngagementPieChart } from '@/components/charts/AnalyticsCharts';
-import { Users, GraduationCap, BookOpen, Building2, Plus, Search, Pencil, Trash2, X } from 'lucide-react';
+import { Users, GraduationCap, BookOpen, Building2, Plus, Search, Pencil, Trash2, X, ClipboardList, CheckCircle, Archive, Eye, Shield } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
@@ -11,7 +13,7 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Badge } from '@/components/ui/badge';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
-import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from '@/components/ui/dialog';
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter, DialogDescription } from '@/components/ui/dialog';
 import { toast } from '@/hooks/use-toast';
 import { User, Course } from '@/types';
 
