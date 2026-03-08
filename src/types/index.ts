@@ -33,6 +33,7 @@ export interface Lesson {
   duration: string;
   completed: boolean;
   type: 'video' | 'reading' | 'quiz';
+  videoUrl?: string;
 }
 
 export interface Quiz {
