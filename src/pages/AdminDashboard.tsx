@@ -356,7 +356,77 @@ export default function AdminDashboard() {
             </div>
           </TabsContent>
 
-          <TabsContent value="departments" className="mt-4">
+          {/* Quizzes Tab */}
+          <TabsContent value="quizzes" className="mt-4">
+            <div className="stat-card">
+              <div className="flex items-center justify-between mb-4">
+                <h3 className="font-display font-semibold">Manage All Quizzes</h3>
+              </div>
+              {quizzes.length === 0 ? (
+                <p className="text-center text-muted-foreground py-8">No quizzes created yet.</p>
+              ) : (
+                <div className="overflow-x-auto">
+                  <Table>
+                    <TableHeader>
+                      <TableRow>
+                        <TableHead>Title</TableHead>
+                        <TableHead>Course</TableHead>
+                        <TableHead>Created By</TableHead>
+                        <TableHead>Questions</TableHead>
+                        <TableHead>Status</TableHead>
+                        <TableHead>Attempts</TableHead>
+                        <TableHead>Actions</TableHead>
+                      </TableRow>
+                    </TableHeader>
+                    <TableBody>
+                      {quizzes.map(q => {
+                        const qAttempts = quizStore.getAttemptsByQuiz(q.id);
+                        const avgScore = qAttempts.length > 0 ? Math.round(qAttempts.reduce((a, at) => a + (at.score / at.totalQuestions) * 100, 0) / qAttempts.length) : 0;
+                        return (
+                          <TableRow key={q.id}>
+                            <TableCell className="font-medium">{q.title}</TableCell>
+                            <TableCell className="text-sm">{q.courseName}</TableCell>
+                            <TableCell className="text-sm">{q.createdByName}</TableCell>
+                            <TableCell>{q.questions.length}</TableCell>
+                            <TableCell>
+                              <Badge variant={q.status === 'published' ? 'default' : q.status === 'draft' ? 'secondary' : 'outline'}>
+                                {q.status}
+                              </Badge>
+                            </TableCell>
+                            <TableCell>
+                              <span>{qAttempts.length}</span>
+                              {qAttempts.length > 0 && <span className="text-xs text-muted-foreground ml-1">(avg {avgScore}%)</span>}
+                            </TableCell>
+                            <TableCell>
+                              <div className="flex gap-1">
+                                {q.status === 'draft' && (
+                                  <Button size="icon" variant="ghost" className="h-8 w-8 text-primary" title="Publish"
+                                    onClick={() => { quizStore.publishQuiz(q.id); toast({ title: 'Quiz Published' }); }}>
+                                    <CheckCircle className="w-3.5 h-3.5" />
+                                  </Button>
+                                )}
+                                {q.status === 'published' && (
+                                  <Button size="icon" variant="ghost" className="h-8 w-8" title="Archive"
+                                    onClick={() => { quizStore.archiveQuiz(q.id); toast({ title: 'Quiz Archived' }); }}>
+                                    <Archive className="w-3.5 h-3.5" />
+                                  </Button>
+                                )}
+                                <Button size="icon" variant="ghost" className="h-8 w-8 text-destructive" title="Delete"
+                                  onClick={() => { quizStore.deleteQuiz(q.id); toast({ title: 'Quiz Deleted' }); }}>
+                                  <Trash2 className="w-3.5 h-3.5" />
+                                </Button>
+                              </div>
+                            </TableCell>
+                          </TableRow>
+                        );
+                      })}
+                    </TableBody>
+                  </Table>
+                </div>
+              )}
+            </div>
+          </TabsContent>
+
             <div className="stat-card">
               <div className="flex items-center justify-between mb-4">
                 <h3 className="font-display font-semibold">Manage Departments</h3>
