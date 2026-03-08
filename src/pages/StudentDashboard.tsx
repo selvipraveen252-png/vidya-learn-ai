@@ -4,11 +4,14 @@ import { CourseCard } from '@/components/CourseCard';
 import { PerformanceTrendChart } from '@/components/charts/AnalyticsCharts';
 import { DailyGoals, StudyStreak } from '@/components/InteractiveWidgets';
 import { courses, quizzes, activities, leaderboard, weakTopics, currentUser } from '@/data/mockData';
-import { BookOpen, CheckCircle, Trophy, Flame, Brain, Target, Lightbulb, Clock, ChevronRight, Star, Zap, Sparkles } from 'lucide-react';
+import { useQuizzes, useQuizAttempts } from '@/hooks/useQuizStore';
+import { quizStore } from '@/data/quizStore';
+import { BookOpen, CheckCircle, Trophy, Flame, Brain, Target, Lightbulb, Clock, ChevronRight, Star, Zap, Sparkles, ClipboardList, ArrowRight } from 'lucide-react';
 import { Progress } from '@/components/ui/progress';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { useState } from 'react';
+import { useNavigate } from 'react-router-dom';
 
 export default function StudentDashboard() {
   const enrolledCourses = courses.slice(0, 5);
