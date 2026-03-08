@@ -1,5 +1,3 @@
-import { create } from 'zustand';
-
 export interface QuizQuestion {
   id: string;
   question: string;
