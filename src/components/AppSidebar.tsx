@@ -1,6 +1,7 @@
 import {
   LayoutDashboard, BookOpen, Users, GraduationCap, BarChart3,
-  User, Settings, LogOut, Brain, ClipboardList
+  User, Settings, LogOut, Brain, ClipboardList, Route, StickyNote,
+  Mic, Sparkles
 } from 'lucide-react';
 import { NavLink } from '@/components/NavLink';
 import { useAuth } from '@/hooks/useAuth';
@@ -14,8 +15,10 @@ import { useNavigate } from 'react-router-dom';
 const studentNav = [
   { title: 'Dashboard', url: '/student-dashboard', icon: LayoutDashboard },
   { title: 'My Courses', url: '/courses', icon: BookOpen },
+  { title: 'Learning Path', url: '/learning-path', icon: Route },
+  { title: 'Notes', url: '/notes', icon: StickyNote },
+  { title: 'AI Interview', url: '/ai-interview', icon: Mic },
   { title: 'Analytics', url: '/analytics', icon: BarChart3 },
-  { title: 'AI Advisor', url: '/student-dashboard#advisor', icon: Brain },
   { title: 'Profile', url: '/profile', icon: User },
 ];
 
@@ -54,7 +57,7 @@ export function AppSidebar() {
           </div>
           {!collapsed && (
             <div>
-              <span className="font-display font-bold text-lg text-sidebar-foreground">VidyaAI</span>
+              <span className="font-display font-bold text-lg text-sidebar-foreground">VidhyaAI</span>
               <p className="text-[10px] text-sidebar-foreground/50 -mt-0.5">Learn Smarter</p>
             </div>
           )}
@@ -84,7 +87,7 @@ export function AppSidebar() {
       <SidebarFooter className="p-3 border-t border-sidebar-border">
         <SidebarMenu>
           <SidebarMenuItem>
-            <SidebarMenuButton onClick={() => { logout(); navigate('/login'); }}
+            <SidebarMenuButton onClick={async () => { await logout(); navigate('/login'); }}
               className="hover:bg-destructive/10 text-sidebar-foreground/60 hover:text-destructive transition-all rounded-xl mx-1">
               <LogOut className="mr-2 h-4 w-4" />
               {!collapsed && <span className="text-sm">Logout</span>}

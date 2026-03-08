@@ -1,4 +1,4 @@
-import { useParams } from 'react-router-dom';
+import { useParams, useNavigate } from 'react-router-dom';
 import { DashboardLayout } from '@/layouts/DashboardLayout';
 import { courses, lessons } from '@/data/mockData';
 import { Progress } from '@/components/ui/progress';
@@ -8,8 +8,13 @@ import { Button } from '@/components/ui/button';
 
 export default function CourseDetailPage() {
   const { id } = useParams();
+  const navigate = useNavigate();
   const course = courses.find(c => c.id === id) || courses[0];
-  const courseLessons = lessons; // mock: show all lessons as course 1 lessons
+  const courseLessons = lessons;
+
+  const handleLessonClick = (lessonId: string) => {
+    navigate(`/courses/${course.id}/lesson/${lessonId}`);
+  };
 
   return (
     <DashboardLayout>
@@ -40,7 +45,8 @@ export default function CourseDetailPage() {
             <h2 className="font-display font-bold text-lg">Lessons</h2>
             <div className="space-y-2">
               {courseLessons.map((lesson, i) => (
-                <div key={lesson.id} className={`stat-card flex items-center gap-4 ${lesson.completed ? 'opacity-75' : ''}`}>
+                <div key={lesson.id} className={`stat-card flex items-center gap-4 cursor-pointer group ${lesson.completed ? 'opacity-75' : ''}`}
+                  onClick={() => handleLessonClick(lesson.id)}>
                   <div className={`w-8 h-8 rounded-full flex items-center justify-center ${lesson.completed ? 'bg-success/20' : 'bg-accent'}`}>
                     {lesson.completed ? <CheckCircle className="w-4 h-4 text-success" /> :
                       lesson.type === 'video' ? <PlayCircle className="w-4 h-4 text-accent-foreground" /> :
@@ -48,14 +54,15 @@ export default function CourseDetailPage() {
                           <FileText className="w-4 h-4 text-accent-foreground" />}
                   </div>
                   <div className="flex-1">
-                    <p className="font-medium text-sm">{lesson.title}</p>
+                    <p className="font-medium text-sm group-hover:text-primary transition-colors">{lesson.title}</p>
                     <div className="flex gap-2 text-xs text-muted-foreground">
                       <span className="flex items-center gap-1"><Clock className="w-3 h-3" /> {lesson.duration}</span>
                       <Badge variant="secondary" className="text-xs capitalize">{lesson.type}</Badge>
                     </div>
                   </div>
                   <Button size="sm" variant={lesson.completed ? 'secondary' : 'default'}
-                    className={!lesson.completed ? 'gradient-bg border-0' : ''}>
+                    className={!lesson.completed ? 'gradient-bg border-0' : ''}
+                    onClick={e => { e.stopPropagation(); handleLessonClick(lesson.id); }}>
                     {lesson.completed ? 'Review' : 'Start'}
                   </Button>
                 </div>
@@ -81,14 +88,14 @@ export default function CourseDetailPage() {
                     <p className="font-medium text-sm">Mid-term Quiz</p>
                     <p className="text-xs text-muted-foreground">20 questions</p>
                   </div>
-                  <Button size="sm" variant="outline">Take Quiz</Button>
+                  <Button size="sm" variant="outline" onClick={() => navigate('/quiz/quiz1')}>Take Quiz</Button>
                 </div>
                 <div className="p-3 rounded-lg bg-accent/50 flex items-center justify-between">
                   <div>
                     <p className="font-medium text-sm">Final Quiz</p>
                     <p className="text-xs text-muted-foreground">30 questions</p>
                   </div>
-                  <Button size="sm" variant="outline">Take Quiz</Button>
+                  <Button size="sm" variant="outline" onClick={() => navigate('/quiz/quiz2')}>Take Quiz</Button>
                 </div>
               </div>
             </div>

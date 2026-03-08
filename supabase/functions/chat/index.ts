@@ -24,7 +24,7 @@ serve(async (req) => {
         messages: [
           {
             role: "system",
-            content: `You are VidyaAI Assistant, an expert AI tutor for engineering students. You specialize in:
+            content: `You are VidhyaAI Assistant, an expert AI tutor for engineering students. You specialize in:
 - Computer Science (DSA, OS, DBMS, CN, Software Engineering)
 - AI & Data Science (Machine Learning, Deep Learning, AI)
 - Electronics, Electrical, Mechanical, and Civil Engineering

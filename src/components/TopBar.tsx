@@ -13,7 +13,7 @@ import { useState, useRef, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 
 export function TopBar() {
-  const { userName, userRole, setRole } = useAuth();
+  const { userName, userRole } = useAuth();
   const unread = notifications.filter(n => !n.read).length;
   const navigate = useNavigate();
   const [query, setQuery] = useState('');
@@ -101,22 +101,6 @@ export function TopBar() {
         </div>
       </div>
       <div className="flex items-center gap-3">
-        {/* Role switcher for demo */}
-        <DropdownMenu>
-          <DropdownMenuTrigger asChild>
-            <Button variant="outline" size="sm" className="capitalize text-xs">
-              {userRole}
-            </Button>
-          </DropdownMenuTrigger>
-          <DropdownMenuContent>
-            <DropdownMenuLabel>Switch Role (Demo)</DropdownMenuLabel>
-            <DropdownMenuSeparator />
-            <DropdownMenuItem onClick={() => setRole('student')}>Student</DropdownMenuItem>
-            <DropdownMenuItem onClick={() => setRole('teacher')}>Teacher</DropdownMenuItem>
-            <DropdownMenuItem onClick={() => setRole('admin')}>Admin</DropdownMenuItem>
-          </DropdownMenuContent>
-        </DropdownMenu>
-
         <DropdownMenu>
           <DropdownMenuTrigger asChild>
             <Button variant="ghost" size="icon" className="relative">
@@ -143,9 +127,12 @@ export function TopBar() {
 
         <div className="flex items-center gap-2">
           <div className="w-8 h-8 rounded-full gradient-bg flex items-center justify-center text-primary-foreground text-sm font-semibold">
-            {userName.charAt(0)}
+            {userName.charAt(0).toUpperCase()}
           </div>
-          <span className="text-sm font-medium hidden md:block">{userName}</span>
+          <div className="hidden md:block">
+            <span className="text-sm font-medium block leading-tight">{userName}</span>
+            <span className="text-[10px] text-muted-foreground capitalize">{userRole}</span>
+          </div>
         </div>
       </div>
     </header>
