@@ -32,13 +32,13 @@ export default function LessonPlayerPage() {
   const [loadingSummary, setLoadingSummary] = useState(false);
 
   const course = mockCourses.find(c => c.id === courseId) || mockCourses[0];
-  const allLessons = mockLessons;
+  const allLessons = getLessonsForCourse(course.id);
   const currentIndex = allLessons.findIndex(l => l.id === lessonId);
   const lesson = currentIndex >= 0 ? allLessons[currentIndex] : allLessons[0];
   const prevLesson = currentIndex > 0 ? allLessons[currentIndex - 1] : null;
   const nextLesson = currentIndex < allLessons.length - 1 ? allLessons[currentIndex + 1] : null;
 
-  const videoUrl = sampleVideos[lesson.id] || lesson.id;
+  const videoUrl = lesson.videoUrl || '';
   const progress = Math.round(((currentIndex + 1) / allLessons.length) * 100);
 
   const handleMarkComplete = () => {
