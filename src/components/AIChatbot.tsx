@@ -2,6 +2,7 @@ import { useState, useRef, useEffect } from 'react';
 import { MessageCircle, X, Send, Bot, User, Sparkles, Trash2 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
+import { useAuth } from '@/hooks/useAuth';
 import ReactMarkdown from 'react-markdown';
 
 type Message = { role: 'user' | 'assistant'; content: string };
@@ -15,9 +16,10 @@ const quickQuestions = [
 ];
 
 export function AIChatbot() {
+  const { isAuthenticated } = useAuth();
   const [isOpen, setIsOpen] = useState(false);
   const [messages, setMessages] = useState<Message[]>([
-    { role: 'assistant', content: "Hi! I'm **VidyaAI Assistant** 🎓\n\nI can help you with your engineering studies. Ask me anything about:\n- **DSA**, **OS**, **DBMS**, **CN**\n- **Machine Learning**, **Deep Learning**\n- **Software Engineering** & more\n\nWhat would you like to learn today?" }
+    { role: 'assistant', content: "Hi! I'm **VidhyaAI Assistant** 🎓\n\nI can help you with your engineering studies. Ask me anything about:\n- **DSA**, **OS**, **DBMS**, **CN**\n- **Machine Learning**, **Deep Learning**\n- **Software Engineering** & more\n\nWhat would you like to learn today?" }
   ]);
   const [input, setInput] = useState('');
   const [isLoading, setIsLoading] = useState(false);
@@ -31,6 +33,8 @@ export function AIChatbot() {
   useEffect(() => {
     if (isOpen) inputRef.current?.focus();
   }, [isOpen]);
+
+  if (!isAuthenticated) return null;
 
   const sendMessage = async (text: string) => {
     if (!text.trim() || isLoading) return;
@@ -141,7 +145,7 @@ export function AIChatbot() {
                 <Bot className="w-5 h-5 text-primary-foreground" />
               </div>
               <div>
-                <h3 className="font-display font-semibold text-primary-foreground text-sm">VidyaAI Assistant</h3>
+                <h3 className="font-display font-semibold text-primary-foreground text-sm">VidhyaAI Assistant</h3>
                 <div className="flex items-center gap-1.5">
                   <span className="w-2 h-2 rounded-full bg-green-400 animate-pulse" />
                   <span className="text-xs text-primary-foreground/70">Online • AI Tutor</span>

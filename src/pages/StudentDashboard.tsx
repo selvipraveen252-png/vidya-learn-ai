@@ -3,9 +3,9 @@ import { StatCard } from '@/components/StatCard';
 import { CourseCard } from '@/components/CourseCard';
 import { PerformanceTrendChart } from '@/components/charts/AnalyticsCharts';
 import { DailyGoals, StudyStreak } from '@/components/InteractiveWidgets';
-import { courses, quizzes, activities, leaderboard, weakTopics, currentUser } from '@/data/mockData';
+import { courses, quizzes, activities, leaderboard, weakTopics } from '@/data/mockData';
 import { useQuizzes, useQuizAttempts } from '@/hooks/useQuizStore';
-import { quizStore } from '@/data/quizStore';
+import { useAuth } from '@/hooks/useAuth';
 import { BookOpen, CheckCircle, Trophy, Flame, Brain, Target, Lightbulb, Clock, ChevronRight, Star, Zap, Sparkles, ClipboardList, ArrowRight } from 'lucide-react';
 import { Progress } from '@/components/ui/progress';
 import { Badge } from '@/components/ui/badge';
@@ -15,6 +15,7 @@ import { useNavigate } from 'react-router-dom';
 
 export default function StudentDashboard() {
   const navigate = useNavigate();
+  const { userName, profile } = useAuth();
   const allQuizzes = useQuizzes();
   const attempts = useQuizAttempts();
   const enrolledCourses = courses.slice(0, 5);
@@ -22,7 +23,8 @@ export default function StudentDashboard() {
   const [expandedQuiz, setExpandedQuiz] = useState<string | null>(null);
   
   const publishedQuizzes = allQuizzes.filter(q => q.status === 'published');
-  const myAttempts = attempts.filter(a => a.studentId === currentUser.id);
+  const myAttempts = attempts.filter(a => a.studentId === 's1');
+  const displayName = userName || 'Student';
 
   return (
     <DashboardLayout>
@@ -39,18 +41,18 @@ export default function StudentDashboard() {
                   <Sparkles className="w-5 h-5 text-primary-foreground/80" />
                   <span className="text-primary-foreground/70 text-sm font-medium">Good morning!</span>
                 </div>
-                <h1 className="font-display text-2xl md:text-3xl font-bold text-primary-foreground">Welcome back, {currentUser.name}! 👋</h1>
+                <h1 className="font-display text-2xl md:text-3xl font-bold text-primary-foreground">Welcome back, {displayName}! 👋</h1>
                 <p className="mt-2 text-primary-foreground/80">You're making great progress. Keep up the momentum!</p>
                 <div className="flex gap-2 mt-4">
-                  <Badge className="bg-white/15 text-white border-white/20 backdrop-blur-sm"><Zap className="w-3 h-3 mr-1" /> Level 12</Badge>
-                  <Badge className="bg-white/15 text-white border-white/20 backdrop-blur-sm"><Trophy className="w-3 h-3 mr-1" /> 880 XP</Badge>
+                  <Badge className="bg-white/15 text-white border-white/20 backdrop-blur-sm"><Zap className="w-3 h-3 mr-1" /> Level {profile?.level || 1}</Badge>
+                  <Badge className="bg-white/15 text-white border-white/20 backdrop-blur-sm"><Trophy className="w-3 h-3 mr-1" /> {profile?.xp || 0} XP</Badge>
                   <Badge className="bg-white/15 text-white border-white/20 backdrop-blur-sm"><Star className="w-3 h-3 mr-1 fill-white" /> Top 15%</Badge>
                 </div>
               </div>
               <div className="flex items-center gap-3 bg-white/15 backdrop-blur-sm rounded-2xl px-5 py-4 border border-white/10">
                 <Flame className="w-8 h-8 text-primary-foreground" />
                 <div>
-                  <span className="font-display font-bold text-2xl text-primary-foreground">7</span>
+                  <span className="font-display font-bold text-2xl text-primary-foreground">{profile?.streak_days || 0}</span>
                   <p className="text-xs text-primary-foreground/70">Day Streak!</p>
                 </div>
               </div>
@@ -63,7 +65,7 @@ export default function StudentDashboard() {
           <StatCard title="Courses Enrolled" value={enrolledCourses.length} icon={BookOpen} trend={{ value: 12, positive: true }} gradient="primary" />
           <StatCard title="Lessons Done" value={67} subtitle="of 118 total" icon={CheckCircle} trend={{ value: 8, positive: true }} gradient="cool" />
           <StatCard title="Quiz Average" value={`${avgScore}%`} icon={Trophy} trend={{ value: 5, positive: true }} gradient="warm" />
-          <StatCard title="Study Streak" value="7 days" icon={Flame} trend={{ value: 40, positive: true }} gradient="primary" />
+          <StatCard title="Study Streak" value={`${profile?.streak_days || 0} days`} icon={Flame} trend={{ value: 40, positive: true }} gradient="primary" />
         </div>
 
         <div className="grid lg:grid-cols-3 gap-6">
@@ -76,7 +78,7 @@ export default function StudentDashboard() {
             <div className="space-y-3">
               {enrolledCourses.slice(0, 3).map((course, i) => (
                 <div key={course.id} className="stat-card flex items-center gap-4 group cursor-pointer"
-                  onClick={() => window.location.href = `/courses/${course.id}`}
+                  onClick={() => navigate(`/courses/${course.id}`)}
                   style={{ animationDelay: `${i * 0.1}s` }}>
                   <div className={`w-12 h-12 rounded-xl flex items-center justify-center flex-shrink-0 group-hover:scale-110 transition-transform duration-300 ${
                     i === 0 ? 'gradient-bg' : i === 1 ? 'gradient-cool' : 'gradient-warm'

@@ -1,24 +1,34 @@
 import { useState } from 'react';
-import { useNavigate } from 'react-router-dom';
-import { useAuth } from '@/hooks/useAuth';
-import { Brain, Eye, EyeOff, Sparkles } from 'lucide-react';
+import { useNavigate, Link } from 'react-router-dom';
+import { useAuth, UserRole } from '@/hooks/useAuth';
+import { Brain, Eye, EyeOff, Sparkles, Loader2 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
-import { UserRole } from '@/types';
+import { toast } from '@/hooks/use-toast';
 
 export default function Login() {
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [showPassword, setShowPassword] = useState(false);
-  const [selectedRole, setSelectedRole] = useState<UserRole>('student');
+  const [loading, setLoading] = useState(false);
   const { login } = useAuth();
   const navigate = useNavigate();
 
-  const handleLogin = (e: React.FormEvent) => {
+  const handleLogin = async (e: React.FormEvent) => {
     e.preventDefault();
-    login(selectedRole);
-    navigate(selectedRole === 'admin' ? '/admin-dashboard' : selectedRole === 'teacher' ? '/teacher-dashboard' : '/student-dashboard');
+    if (!email || !password) {
+      toast({ title: 'Error', description: 'Please fill in all fields', variant: 'destructive' });
+      return;
+    }
+    setLoading(true);
+    const { error } = await login(email, password);
+    setLoading(false);
+    if (error) {
+      toast({ title: 'Login Failed', description: error, variant: 'destructive' });
+    } else {
+      navigate('/student-dashboard');
+    }
   };
 
   return (
@@ -33,7 +43,7 @@ export default function Login() {
               <Brain className="w-8 h-8" />
             </div>
             <div>
-              <span className="font-display text-3xl font-bold">VidyaAI</span>
+              <span className="font-display text-3xl font-bold">VidhyaAI</span>
               <p className="text-sm opacity-60">Learn Smarter</p>
             </div>
           </div>
@@ -48,7 +58,7 @@ export default function Login() {
               <div className="w-10 h-10 rounded-xl gradient-bg flex items-center justify-center glow">
                 <Brain className="w-6 h-6 text-primary-foreground" />
               </div>
-              <span className="font-display font-bold text-xl">VidyaAI</span>
+              <span className="font-display font-bold text-xl">VidhyaAI</span>
             </div>
             <h2 className="font-display text-3xl font-bold">Welcome back</h2>
             <p className="text-muted-foreground mt-2">Sign in to continue your learning journey</p>
@@ -56,21 +66,8 @@ export default function Login() {
 
           <form onSubmit={handleLogin} className="space-y-5">
             <div className="space-y-2">
-              <Label className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">Role</Label>
-              <div className="grid grid-cols-3 gap-2">
-                {(['student', 'teacher', 'admin'] as UserRole[]).map(role => (
-                  <Button type="button" key={role}
-                    variant={selectedRole === role ? 'default' : 'outline'}
-                    className={`capitalize transition-all ${selectedRole === role ? 'gradient-bg border-0 glow' : 'hover:border-primary/30'}`}
-                    onClick={() => setSelectedRole(role)}>
-                    {role}
-                  </Button>
-                ))}
-              </div>
-            </div>
-            <div className="space-y-2">
               <Label className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">Email</Label>
-              <Input type="email" placeholder="you@vidya.ai" value={email} onChange={e => setEmail(e.target.value)} className="h-11" />
+              <Input type="email" placeholder="you@vidhya.ai" value={email} onChange={e => setEmail(e.target.value)} className="h-11" />
             </div>
             <div className="space-y-2">
               <Label className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">Password</Label>
@@ -81,11 +78,12 @@ export default function Login() {
                 </button>
               </div>
             </div>
-            <Button type="submit" className="w-full h-11 gradient-bg border-0 font-semibold text-base glow">
-              <Sparkles className="w-4 h-4 mr-2" /> Sign In
+            <Button type="submit" className="w-full h-11 gradient-bg border-0 font-semibold text-base glow" disabled={loading}>
+              {loading ? <Loader2 className="w-4 h-4 mr-2 animate-spin" /> : <Sparkles className="w-4 h-4 mr-2" />}
+              {loading ? 'Signing in...' : 'Sign In'}
             </Button>
             <p className="text-center text-sm text-muted-foreground">
-              Don't have an account? <a href="/register" className="text-primary font-semibold hover:underline">Sign up</a>
+              Don't have an account? <Link to="/register" className="text-primary font-semibold hover:underline">Sign up</Link>
             </p>
           </form>
         </div>
