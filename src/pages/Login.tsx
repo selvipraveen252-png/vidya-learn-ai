@@ -1,6 +1,7 @@
 import { useState, useEffect } from 'react';
 import { useNavigate, Link } from 'react-router-dom';
 import { useAuth } from '@/hooks/useAuth';
+import { supabase } from '@/integrations/supabase/client';
 import { Brain, Eye, EyeOff, Sparkles, Loader2 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -38,11 +39,20 @@ export default function Login() {
     }
     setLoading(true);
     const { error } = await login(email, password);
-    setLoading(false);
     if (error) {
+      setLoading(false);
       toast({ title: 'Login Failed', description: error, variant: 'destructive' });
     } else {
-      navigate('/student-dashboard');
+      // Fetch profile to get role, then redirect
+      const { data } = await supabase.from('profiles').select('role').eq('email', email).single();
+      setLoading(false);
+      const role = data?.role || 'student';
+      const dashMap: Record<string, string> = {
+        student: '/student-dashboard',
+        teacher: '/teacher-dashboard',
+        admin: '/admin-dashboard',
+      };
+      navigate(dashMap[role] || '/student-dashboard');
     }
   };
 
