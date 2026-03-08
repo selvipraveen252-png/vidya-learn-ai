@@ -21,14 +21,6 @@ function isYouTubeUrl(url: string) {
   return url.includes('youtube.com') || url.includes('youtu.be');
 }
 
-// Sample video URLs for demo lessons
-const sampleVideos: Record<string, string> = {
-  'l1': 'https://www.youtube.com/embed/8hly31xKli0', // Arrays intro
-  'l2': 'https://www.youtube.com/embed/R9PTBwOzceo', // Linked lists
-  'l3': 'https://www.youtube.com/embed/wjI1WNcIntg', // Stacks & queues
-  'l4': 'https://www.youtube.com/embed/oSWTXtMglKE', // Trees
-  'l5': 'https://www.youtube.com/embed/tWVWeAqZ0WU', // Graph algorithms
-};
 
 export default function LessonPlayerPage() {
   const { courseId, lessonId } = useParams();
