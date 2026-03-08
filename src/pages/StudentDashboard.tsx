@@ -230,6 +230,47 @@ export default function StudentDashboard() {
           </div>
         </div>
 
+        {/* Available Quizzes */}
+        <div>
+          <h2 className="font-display font-bold text-lg mb-4 flex items-center gap-2">
+            <ClipboardList className="w-5 h-5 text-primary" /> Available Quizzes
+          </h2>
+          {publishedQuizzes.length === 0 ? (
+            <div className="stat-card text-center py-8">
+              <p className="text-muted-foreground">No quizzes available right now</p>
+            </div>
+          ) : (
+            <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-4">
+              {publishedQuizzes.map(q => {
+                const attempted = myAttempts.find(a => a.quizId === q.id);
+                return (
+                  <div key={q.id} className="stat-card space-y-3 group cursor-pointer hover:border-primary/30 transition-all"
+                    onClick={() => navigate(`/quiz/${q.id}`)}>
+                    <div className="flex items-start justify-between">
+                      <div>
+                        <h4 className="font-medium text-sm group-hover:text-primary transition-colors">{q.title}</h4>
+                        <p className="text-xs text-muted-foreground mt-0.5">{q.courseName}</p>
+                      </div>
+                      {attempted ? (
+                        <Badge className="gradient-bg border-0 text-primary-foreground">{Math.round((attempted.score / attempted.totalQuestions) * 100)}%</Badge>
+                      ) : (
+                        <Badge variant="outline">New</Badge>
+                      )}
+                    </div>
+                    <div className="flex items-center gap-3 text-xs text-muted-foreground">
+                      <span className="flex items-center gap-1"><ClipboardList className="w-3 h-3" /> {q.questions.length} Qs</span>
+                      <span className="flex items-center gap-1"><Clock className="w-3 h-3" /> {q.timeLimit} min</span>
+                    </div>
+                    <Button size="sm" className={attempted ? 'w-full' : 'w-full gradient-bg border-0'} variant={attempted ? 'outline' : 'default'}>
+                      {attempted ? 'Retake Quiz' : 'Take Quiz'} <ArrowRight className="w-3.5 h-3.5 ml-1" />
+                    </Button>
+                  </div>
+                );
+              })}
+            </div>
+          )}
+        </div>
+
         {/* Enrolled Courses */}
         <div>
           <h2 className="font-display font-bold text-lg mb-4">Enrolled Courses</h2>
