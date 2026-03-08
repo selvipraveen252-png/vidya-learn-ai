@@ -14,9 +14,15 @@ import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 
 export default function StudentDashboard() {
+  const navigate = useNavigate();
+  const allQuizzes = useQuizzes();
+  const attempts = useQuizAttempts();
   const enrolledCourses = courses.slice(0, 5);
   const avgScore = Math.round(quizzes.reduce((a, q) => a + ((q.score || 0) / q.maxScore) * 100, 0) / quizzes.length);
   const [expandedQuiz, setExpandedQuiz] = useState<string | null>(null);
+  
+  const publishedQuizzes = allQuizzes.filter(q => q.status === 'published');
+  const myAttempts = attempts.filter(a => a.studentId === currentUser.id);
 
   return (
     <DashboardLayout>
