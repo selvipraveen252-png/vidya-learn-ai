@@ -1,6 +1,6 @@
 import { useParams, useNavigate } from 'react-router-dom';
 import { DashboardLayout } from '@/layouts/DashboardLayout';
-import { courses, lessons } from '@/data/mockData';
+import { courses, getLessonsForCourse } from '@/data/mockData';
 import { Progress } from '@/components/ui/progress';
 import { Badge } from '@/components/ui/badge';
 import { BookOpen, Clock, CheckCircle, PlayCircle, FileText, HelpCircle, Users, Star } from 'lucide-react';
@@ -10,7 +10,7 @@ export default function CourseDetailPage() {
   const { id } = useParams();
   const navigate = useNavigate();
   const course = courses.find(c => c.id === id) || courses[0];
-  const courseLessons = lessons;
+  const courseLessons = getLessonsForCourse(course.id);
 
   const handleLessonClick = (lessonId: string) => {
     navigate(`/courses/${course.id}/lesson/${lessonId}`);
@@ -44,7 +44,7 @@ export default function CourseDetailPage() {
           <div className="lg:col-span-2 space-y-4">
             <h2 className="font-display font-bold text-lg">Lessons</h2>
             <div className="space-y-2">
-              {courseLessons.map((lesson, i) => (
+              {courseLessons.map((lesson) => (
                 <div key={lesson.id} className={`stat-card flex items-center gap-4 cursor-pointer group ${lesson.completed ? 'opacity-75' : ''}`}
                   onClick={() => handleLessonClick(lesson.id)}>
                   <div className={`w-8 h-8 rounded-full flex items-center justify-center ${lesson.completed ? 'bg-success/20' : 'bg-accent'}`}>
