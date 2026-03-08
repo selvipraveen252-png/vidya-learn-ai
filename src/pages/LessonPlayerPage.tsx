@@ -1,7 +1,7 @@
 import { useState, useEffect } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 import { DashboardLayout } from '@/layouts/DashboardLayout';
-import { lessons as mockLessons, courses as mockCourses } from '@/data/mockData';
+import { courses as mockCourses, getLessonsForCourse } from '@/data/mockData';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { Progress } from '@/components/ui/progress';
@@ -21,14 +21,6 @@ function isYouTubeUrl(url: string) {
   return url.includes('youtube.com') || url.includes('youtu.be');
 }
 
-// Sample video URLs for demo lessons
-const sampleVideos: Record<string, string> = {
-  'l1': 'https://www.youtube.com/embed/8hly31xKli0', // Arrays intro
-  'l2': 'https://www.youtube.com/embed/R9PTBwOzceo', // Linked lists
-  'l3': 'https://www.youtube.com/embed/wjI1WNcIntg', // Stacks & queues
-  'l4': 'https://www.youtube.com/embed/oSWTXtMglKE', // Trees
-  'l5': 'https://www.youtube.com/embed/tWVWeAqZ0WU', // Graph algorithms
-};
 
 export default function LessonPlayerPage() {
   const { courseId, lessonId } = useParams();
@@ -40,13 +32,13 @@ export default function LessonPlayerPage() {
   const [loadingSummary, setLoadingSummary] = useState(false);
 
   const course = mockCourses.find(c => c.id === courseId) || mockCourses[0];
-  const allLessons = mockLessons;
+  const allLessons = getLessonsForCourse(course.id);
   const currentIndex = allLessons.findIndex(l => l.id === lessonId);
   const lesson = currentIndex >= 0 ? allLessons[currentIndex] : allLessons[0];
   const prevLesson = currentIndex > 0 ? allLessons[currentIndex - 1] : null;
   const nextLesson = currentIndex < allLessons.length - 1 ? allLessons[currentIndex + 1] : null;
 
-  const videoUrl = sampleVideos[lesson.id] || lesson.id;
+  const videoUrl = lesson.videoUrl || '';
   const progress = Math.round(((currentIndex + 1) / allLessons.length) * 100);
 
   const handleMarkComplete = () => {
