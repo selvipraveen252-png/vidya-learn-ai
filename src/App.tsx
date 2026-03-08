@@ -16,6 +16,7 @@ import AnalyticsPage from "./pages/AnalyticsPage";
 import StudentsPage from "./pages/StudentsPage";
 import TeachersPage from "./pages/TeachersPage";
 import ProfilePage from "./pages/ProfilePage";
+import QuizTakePage from "./pages/QuizTakePage";
 import NotFound from "./pages/NotFound";
 
 const queryClient = new QueryClient();
@@ -40,6 +41,7 @@ const App = () => (
             <Route path="/students" element={<StudentsPage />} />
             <Route path="/teachers" element={<TeachersPage />} />
             <Route path="/profile" element={<ProfilePage />} />
+            <Route path="/quiz/:id" element={<QuizTakePage />} />
             <Route path="*" element={<NotFound />} />
           </Routes>
           <AIChatbot />
