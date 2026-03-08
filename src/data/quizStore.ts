@@ -97,8 +97,8 @@ export const quizStore = {
     listeners.push(listener);
     return () => { listeners = listeners.filter(l => l !== listener); };
   },
-  getQuizzes: () => [...quizzes],
-  getAttempts: () => [...attempts],
+  getQuizzes: () => quizzes,
+  getAttempts: () => attempts,
   
   addQuiz(quiz: QuizData) {
     quizzes = [...quizzes, quiz];
