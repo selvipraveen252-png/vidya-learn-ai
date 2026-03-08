@@ -27,27 +27,27 @@ export function DailyGoals() {
         <h3 className="font-display font-semibold flex items-center gap-2">
           <Target className="w-4 h-4 text-primary" /> Daily Goals
         </h3>
-        <span className="text-xs font-medium text-primary">{completed}/{goals.length}</span>
+        <span className="text-xs font-bold text-primary bg-primary/10 px-2 py-0.5 rounded-full">{completed}/{goals.length}</span>
       </div>
-      <Progress value={progress} className="h-2 mb-4" />
-      <div className="space-y-2.5">
+      <Progress value={progress} className="h-2.5 mb-4" />
+      <div className="space-y-1.5">
         {goals.map(g => (
           <button key={g.id} onClick={() => toggleGoal(g.id)}
-            className={`w-full flex items-center gap-3 p-2.5 rounded-lg text-left transition-all ${g.done ? 'bg-success/10' : 'hover:bg-secondary'}`}>
+            className={`w-full flex items-center gap-3 p-2.5 rounded-xl text-left transition-all ${g.done ? 'bg-success/8' : 'hover:bg-accent/50'}`}>
             {g.done ? (
-              <CheckCircle2 className="w-4 h-4 text-success flex-shrink-0" />
+              <CheckCircle2 className="w-4.5 h-4.5 text-success flex-shrink-0" />
             ) : (
-              <Circle className="w-4 h-4 text-muted-foreground flex-shrink-0" />
+              <Circle className="w-4.5 h-4.5 text-muted-foreground/40 flex-shrink-0" />
             )}
             <span className={`text-sm flex-1 ${g.done ? 'line-through text-muted-foreground' : ''}`}>{g.text}</span>
-            <span className="text-xs text-muted-foreground">{g.current}/{g.target}</span>
+            <span className="text-xs text-muted-foreground font-medium">{g.current}/{g.target}</span>
           </button>
         ))}
       </div>
       {progress === 100 && (
-        <div className="mt-3 p-3 rounded-lg bg-success/10 text-center">
-          <Trophy className="w-5 h-5 text-success mx-auto mb-1" />
-          <p className="text-xs font-medium text-success">All goals completed! 🎉</p>
+        <div className="mt-3 p-3 rounded-xl gradient-bg text-center">
+          <Trophy className="w-5 h-5 text-primary-foreground mx-auto mb-1" />
+          <p className="text-xs font-semibold text-primary-foreground">All goals completed! 🎉</p>
         </div>
       )}
     </div>
@@ -56,7 +56,7 @@ export function DailyGoals() {
 
 export function StudyStreak() {
   const days = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
-  const streakData = [true, true, true, true, true, true, true]; // 7 day streak
+  const streakData = [true, true, true, true, true, true, true];
   const currentStreak = 7;
 
   return (
@@ -65,30 +65,30 @@ export function StudyStreak() {
         <h3 className="font-display font-semibold flex items-center gap-2">
           <Flame className="w-4 h-4 text-warning" /> Study Streak
         </h3>
-        <div className="flex items-center gap-1 bg-warning/10 px-2 py-1 rounded-full">
-          <Flame className="w-3.5 h-3.5 text-warning" />
-          <span className="text-xs font-bold text-warning">{currentStreak} days</span>
+        <div className="flex items-center gap-1.5 gradient-warm px-2.5 py-1 rounded-full">
+          <Flame className="w-3.5 h-3.5 text-primary-foreground" />
+          <span className="text-xs font-bold text-primary-foreground">{currentStreak} days</span>
         </div>
       </div>
-      <div className="flex justify-between gap-1">
+      <div className="flex justify-between gap-1.5">
         {days.map((day, i) => (
-          <div key={day} className="flex flex-col items-center gap-1.5">
-            <div className={`w-8 h-8 rounded-full flex items-center justify-center transition-all ${
-              streakData[i] ? 'gradient-bg' : 'bg-secondary'
+          <div key={day} className="flex flex-col items-center gap-2">
+            <div className={`w-9 h-9 rounded-xl flex items-center justify-center transition-all ${
+              streakData[i] ? 'gradient-bg glow' : 'bg-secondary'
             }`}>
               {streakData[i] ? (
                 <Flame className="w-4 h-4 text-primary-foreground" />
               ) : (
-                <div className="w-2 h-2 rounded-full bg-muted-foreground/30" />
+                <div className="w-2.5 h-2.5 rounded-full bg-muted-foreground/20" />
               )}
             </div>
-            <span className="text-[10px] text-muted-foreground">{day}</span>
+            <span className="text-[10px] font-medium text-muted-foreground">{day}</span>
           </div>
         ))}
       </div>
-      <div className="mt-3 flex items-center gap-2 text-xs text-muted-foreground">
-        <TrendingUp className="w-3 h-3 text-success" />
-        <span>Best streak: 14 days</span>
+      <div className="mt-4 flex items-center gap-2 text-xs text-muted-foreground p-2 rounded-lg bg-secondary/50">
+        <TrendingUp className="w-3.5 h-3.5 text-success" />
+        <span>Personal best: <strong className="text-foreground">14 days</strong></span>
       </div>
     </div>
   );

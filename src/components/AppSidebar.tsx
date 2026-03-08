@@ -1,6 +1,6 @@
 import {
   LayoutDashboard, BookOpen, Users, GraduationCap, BarChart3,
-  User, Settings, LogOut, Brain, Upload, ClipboardList
+  User, Settings, LogOut, Brain, ClipboardList
 } from 'lucide-react';
 import { NavLink } from '@/components/NavLink';
 import { useAuth } from '@/hooks/useAuth';
@@ -48,24 +48,31 @@ export function AppSidebar() {
   return (
     <Sidebar collapsible="icon">
       <SidebarHeader className="p-4 border-b border-sidebar-border">
-        <div className="flex items-center gap-2">
-          <div className="w-8 h-8 rounded-lg gradient-bg flex items-center justify-center flex-shrink-0">
+        <div className="flex items-center gap-3">
+          <div className="w-9 h-9 rounded-xl gradient-bg flex items-center justify-center flex-shrink-0 glow">
             <Brain className="w-5 h-5 text-primary-foreground" />
           </div>
-          {!collapsed && <span className="font-display font-bold text-lg">VidyaAI</span>}
+          {!collapsed && (
+            <div>
+              <span className="font-display font-bold text-lg text-sidebar-foreground">VidyaAI</span>
+              <p className="text-[10px] text-sidebar-foreground/50 -mt-0.5">Learn Smarter</p>
+            </div>
+          )}
         </div>
       </SidebarHeader>
-      <SidebarContent>
+      <SidebarContent className="py-2">
         <SidebarGroup>
-          <SidebarGroupLabel>{!collapsed && 'Navigation'}</SidebarGroupLabel>
+          <SidebarGroupLabel className="text-sidebar-foreground/40 text-[10px] uppercase tracking-widest">{!collapsed && 'Menu'}</SidebarGroupLabel>
           <SidebarGroupContent>
             <SidebarMenu>
               {navItems.map((item) => (
                 <SidebarMenuItem key={item.title}>
                   <SidebarMenuButton asChild>
-                    <NavLink to={item.url} end className="hover:bg-sidebar-accent/50 transition-colors" activeClassName="bg-sidebar-accent text-sidebar-accent-foreground font-medium">
-                      <item.icon className="mr-2 h-4 w-4 flex-shrink-0" />
-                      {!collapsed && <span>{item.title}</span>}
+                    <NavLink to={item.url} end
+                      className="hover:bg-sidebar-accent/50 transition-all duration-200 rounded-xl mx-1"
+                      activeClassName="bg-sidebar-accent text-sidebar-accent-foreground font-semibold">
+                      <item.icon className="mr-2.5 h-4 w-4 flex-shrink-0" />
+                      {!collapsed && <span className="text-sm">{item.title}</span>}
                     </NavLink>
                   </SidebarMenuButton>
                 </SidebarMenuItem>
@@ -77,9 +84,10 @@ export function AppSidebar() {
       <SidebarFooter className="p-3 border-t border-sidebar-border">
         <SidebarMenu>
           <SidebarMenuItem>
-            <SidebarMenuButton onClick={() => { logout(); navigate('/login'); }} className="hover:bg-destructive/10 text-muted-foreground hover:text-destructive transition-colors">
+            <SidebarMenuButton onClick={() => { logout(); navigate('/login'); }}
+              className="hover:bg-destructive/10 text-sidebar-foreground/60 hover:text-destructive transition-all rounded-xl mx-1">
               <LogOut className="mr-2 h-4 w-4" />
-              {!collapsed && <span>Logout</span>}
+              {!collapsed && <span className="text-sm">Logout</span>}
             </SidebarMenuButton>
           </SidebarMenuItem>
         </SidebarMenu>
