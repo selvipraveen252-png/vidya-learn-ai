@@ -1,7 +1,7 @@
 import {
   LayoutDashboard, BookOpen, Users, GraduationCap, BarChart3,
-  User, Settings, LogOut, Brain, ClipboardList, Route, StickyNote,
-  Mic, Sparkles
+  User, Settings, LogOut, Brain, Route, StickyNote,
+  Mic, Code2, Video, Eye, Gamepad2, Briefcase, UsersRound
 } from 'lucide-react';
 import { NavLink } from '@/components/NavLink';
 import { useAuth } from '@/hooks/useAuth';
@@ -15,9 +15,15 @@ import { useNavigate } from 'react-router-dom';
 const studentNav = [
   { title: 'Dashboard', url: '/student-dashboard', icon: LayoutDashboard },
   { title: 'My Courses', url: '/courses', icon: BookOpen },
-  { title: 'Learning Path', url: '/learning-path', icon: Route },
+  { title: 'Video Library', url: '/video-library', icon: Video },
+  { title: 'AI Tutor', url: '/ai-interview', icon: Brain },
+  { title: 'Coding Lab', url: '/coding-lab', icon: Code2 },
+  { title: 'Concept Visualizer', url: '/concept-visualizer', icon: Eye },
+  { title: 'Games', url: '/games', icon: Gamepad2 },
   { title: 'Notes', url: '/notes', icon: StickyNote },
-  { title: 'AI Interview', url: '/ai-interview', icon: Mic },
+  { title: 'Teacher Batches', url: '/batches', icon: UsersRound },
+  { title: 'Portfolio', url: '/portfolio', icon: Briefcase },
+  { title: 'Learning Path', url: '/learning-path', icon: Route },
   { title: 'Analytics', url: '/analytics', icon: BarChart3 },
   { title: 'Profile', url: '/profile', icon: User },
 ];
@@ -26,8 +32,9 @@ const teacherNav = [
   { title: 'Dashboard', url: '/teacher-dashboard', icon: LayoutDashboard },
   { title: 'My Courses', url: '/courses', icon: BookOpen },
   { title: 'Students', url: '/students', icon: Users },
+  { title: 'My Batches', url: '/batches', icon: UsersRound },
+  { title: 'Video Library', url: '/video-library', icon: Video },
   { title: 'Analytics', url: '/analytics', icon: BarChart3 },
-  { title: 'Assignments', url: '/teacher-dashboard#assignments', icon: ClipboardList },
   { title: 'Profile', url: '/profile', icon: User },
 ];
 
