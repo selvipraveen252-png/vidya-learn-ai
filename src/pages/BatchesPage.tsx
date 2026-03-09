@@ -40,7 +40,7 @@ export default function BatchesPage() {
       if (isTeacher) {
         const batchIds = batches.map((b: any) => b.id);
         if (batchIds.length === 0) return [];
-        const { data } = await supabase.from('batch_requests').select('*, profiles!batch_requests_student_id_fkey(full_name, email, department)').in('batch_id', batchIds).order('created_at', { ascending: false });
+        const { data } = await supabase.from('batch_requests').select('*').in('batch_id', batchIds).order('created_at', { ascending: false });
         return data || [];
       }
       const { data } = await supabase.from('batch_requests').select('*').eq('student_id', user.id);
