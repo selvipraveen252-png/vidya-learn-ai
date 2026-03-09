@@ -5,7 +5,7 @@ import { courses as allCourses, studentProgress, students } from '@/data/mockDat
 import { quizStore, QuizData, QuizQuestion } from '@/data/quizStore';
 import { useQuizzes } from '@/hooks/useQuizStore';
 import { PerformanceTrendChart, QuizDistributionChart, EngagementPieChart } from '@/components/charts/AnalyticsCharts';
-import { Users, BookOpen, BarChart3, AlertTriangle, Plus, Upload, ClipboardList, Trash2, Pencil, Eye, CheckCircle, Archive } from 'lucide-react';
+import { Users, BookOpen, BarChart3, AlertTriangle, Plus, Upload, ClipboardList, Trash2, Pencil, Eye, CheckCircle, Archive, Brain, TrendingUp, TrendingDown } from 'lucide-react';
 import { Progress } from '@/components/ui/progress';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
@@ -19,10 +19,69 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter, DialogD
 import { toast } from '@/hooks/use-toast';
 import { Course } from '@/types';
 
+// Weighted scoring for student classification
+function classifyStudent(student: { quizAvg: number; codingChallenges: number; videoHours: number; assignmentsCompleted: number }) {
+  // Weights: Quiz=40%, Coding=25%, Video=15%, Assignments=20%
+  const quizScore = student.quizAvg;
+  const codingScore = Math.min(student.codingChallenges * 10, 100);
+  const videoScore = Math.min(student.videoHours * 20, 100);
+  const assignmentScore = Math.min(student.assignmentsCompleted * 15, 100);
+
+  const totalScore = (quizScore * 0.4) + (codingScore * 0.25) + (videoScore * 0.15) + (assignmentScore * 0.2);
+
+  let category: string;
+  let riskLevel: 'low' | 'medium' | 'high';
+
+  if (totalScore >= 85) {
+    category = 'Advanced Learner';
+    riskLevel = 'low';
+  } else if (totalScore >= 70) {
+    category = 'Average Learner';
+    riskLevel = 'low';
+  } else if (totalScore >= 50) {
+    category = 'Needs Guidance';
+    riskLevel = 'medium';
+  } else {
+    category = 'High Risk';
+    riskLevel = 'high';
+  }
+
+  return { category, riskLevel, activityScore: Math.round(totalScore) };
+}
+
+// Generate enriched student data with mock performance metrics
+const enrichedStudents = students.slice(0, 30).map((s, i) => {
+  const quizAvg = Math.max(20, Math.min(100, 65 + Math.sin(i * 1.5) * 30 + (i % 7) * 3));
+  const codingChallenges = Math.max(0, Math.floor(3 + Math.sin(i * 2) * 5));
+  const videoHours = Math.max(0.5, Math.round((2 + Math.cos(i) * 3) * 10) / 10);
+  const assignmentsCompleted = Math.max(0, Math.floor(3 + Math.sin(i * 0.8) * 4));
+
+  return {
+    ...s,
+    quizAvg: Math.round(quizAvg),
+    codingChallenges,
+    videoHours,
+    assignmentsCompleted,
+  };
+}).map(s => ({ ...s, ...classifyStudent(s) }));
+
+const categoryColors: Record<string, string> = {
+  'Advanced Learner': 'bg-green-500/10 text-green-600 border-green-500/30 dark:text-green-400',
+  'Average Learner': 'bg-yellow-500/10 text-yellow-600 border-yellow-500/30 dark:text-yellow-400',
+  'Needs Guidance': 'bg-orange-500/10 text-orange-600 border-orange-500/30 dark:text-orange-400',
+  'High Risk': 'bg-destructive/10 text-destructive border-destructive/30',
+};
+
+const riskColors: Record<string, string> = {
+  low: 'bg-green-500/10 text-green-600 border-green-500/30 dark:text-green-400',
+  medium: 'bg-yellow-500/10 text-yellow-600 border-yellow-500/30 dark:text-yellow-400',
+  high: 'bg-destructive/10 text-destructive border-destructive/30',
+};
+
 export default function TeacherDashboard() {
   const quizzes = useQuizzes();
-  const weakStudents = studentProgress.filter(s => s.quizAverage < 60);
-  
+  const realRiskStudents = enrichedStudents.filter(s => s.riskLevel === 'high');
+
   // Course state
   const [coursesList, setCoursesList] = useState<Course[]>(allCourses);
   const [courseModal, setCourseModal] = useState(false);
@@ -39,6 +98,10 @@ export default function TeacherDashboard() {
   // Quiz results modal
   const [resultsModal, setResultsModal] = useState(false);
   const [selectedQuiz, setSelectedQuiz] = useState<QuizData | null>(null);
+
+  // Student filter
+  const [studentFilter, setStudentFilter] = useState('all');
+  const [deptFilter, setDeptFilter] = useState('all');
 
   // --- Course CRUD ---
   const openAddCourse = () => {
@@ -137,13 +200,27 @@ export default function TeacherDashboard() {
 
   const myQuizzes = quizzes;
 
+  // Filter students
+  const filteredStudents = enrichedStudents.filter(s => {
+    const matchCategory = studentFilter === 'all' || s.category === studentFilter;
+    const matchDept = deptFilter === 'all' || s.department === deptFilter;
+    return matchCategory && matchDept;
+  });
+
+  const categoryCounts = {
+    'Advanced Learner': enrichedStudents.filter(s => s.category === 'Advanced Learner').length,
+    'Average Learner': enrichedStudents.filter(s => s.category === 'Average Learner').length,
+    'Needs Guidance': enrichedStudents.filter(s => s.category === 'Needs Guidance').length,
+    'High Risk': enrichedStudents.filter(s => s.category === 'High Risk').length,
+  };
+
   return (
     <DashboardLayout>
       <div className="space-y-6 max-w-7xl mx-auto">
         <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
           <div>
             <h1 className="font-display text-2xl font-bold">Teacher Dashboard</h1>
-            <p className="text-muted-foreground text-sm">Manage courses, quizzes, and monitor student progress</p>
+            <p className="text-muted-foreground text-sm">AI-powered teaching control center</p>
           </div>
           <div className="flex gap-2 flex-wrap">
             <Button size="sm" className="gradient-bg border-0" onClick={openAddCourse}><Plus className="w-4 h-4 mr-1" /> Add Course</Button>
@@ -152,19 +229,119 @@ export default function TeacherDashboard() {
         </div>
 
         <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
-          <StatCard title="Total Students" value={students.length} icon={Users} trend={{ value: 5, positive: true }} />
+          <StatCard title="Total Students" value={enrichedStudents.length} icon={Users} trend={{ value: 5, positive: true }} />
           <StatCard title="My Courses" value={coursesList.length} icon={BookOpen} />
           <StatCard title="Total Quizzes" value={myQuizzes.length} icon={ClipboardList} />
-          <StatCard title="At-Risk Students" value={weakStudents.length} icon={AlertTriangle} />
+          <StatCard title="At-Risk Students" value={realRiskStudents.length} icon={AlertTriangle} />
         </div>
 
-        <Tabs defaultValue="quizzes">
+        {/* Student Category Overview */}
+        <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
+          {Object.entries(categoryCounts).map(([cat, count]) => (
+            <div key={cat} className={`stat-card border cursor-pointer transition-all ${studentFilter === cat ? 'ring-2 ring-primary' : ''} ${categoryColors[cat]?.replace('text-', 'border-').split(' ')[2] || ''}`}
+              onClick={() => setStudentFilter(studentFilter === cat ? 'all' : cat)}>
+              <div className="flex items-center justify-between">
+                <span className="text-xs font-medium">{cat}</span>
+                <Badge className={categoryColors[cat]}>{count}</Badge>
+              </div>
+              <Progress value={(count / enrichedStudents.length) * 100} className="h-1.5 mt-2" />
+            </div>
+          ))}
+        </div>
+
+        <Tabs defaultValue="students">
           <TabsList>
+            <TabsTrigger value="students">Student Analytics</TabsTrigger>
             <TabsTrigger value="quizzes">Quizzes ({myQuizzes.length})</TabsTrigger>
             <TabsTrigger value="courses">Courses ({coursesList.length})</TabsTrigger>
-            <TabsTrigger value="students">Students</TabsTrigger>
-            <TabsTrigger value="analytics">Analytics</TabsTrigger>
+            <TabsTrigger value="analytics">Charts</TabsTrigger>
           </TabsList>
+
+          {/* Enhanced Students Tab */}
+          <TabsContent value="students" className="mt-4">
+            <div className="stat-card">
+              <div className="flex items-center justify-between mb-4 flex-wrap gap-3">
+                <h3 className="font-display font-semibold flex items-center gap-2">
+                  <Brain className="w-4 h-4 text-primary" /> Student Intelligence Analysis
+                </h3>
+                <div className="flex gap-2">
+                  <Select value={deptFilter} onValueChange={setDeptFilter}>
+                    <SelectTrigger className="w-32 h-8 text-xs"><SelectValue placeholder="Department" /></SelectTrigger>
+                    <SelectContent>
+                      <SelectItem value="all">All Depts</SelectItem>
+                      <SelectItem value="CSE">CSE</SelectItem>
+                      <SelectItem value="AI&DS">AI&DS</SelectItem>
+                      <SelectItem value="IT">IT</SelectItem>
+                      <SelectItem value="ECE">ECE</SelectItem>
+                      <SelectItem value="EEE">EEE</SelectItem>
+                      <SelectItem value="MECH">MECH</SelectItem>
+                    </SelectContent>
+                  </Select>
+                  <Select value={studentFilter} onValueChange={setStudentFilter}>
+                    <SelectTrigger className="w-40 h-8 text-xs"><SelectValue placeholder="Category" /></SelectTrigger>
+                    <SelectContent>
+                      <SelectItem value="all">All Categories</SelectItem>
+                      <SelectItem value="Advanced Learner">Advanced</SelectItem>
+                      <SelectItem value="Average Learner">Average</SelectItem>
+                      <SelectItem value="Needs Guidance">Needs Guidance</SelectItem>
+                      <SelectItem value="High Risk">High Risk</SelectItem>
+                    </SelectContent>
+                  </Select>
+                </div>
+              </div>
+              <div className="overflow-x-auto">
+                <Table>
+                  <TableHeader>
+                    <TableRow>
+                      <TableHead>Name</TableHead>
+                      <TableHead>Reg. No</TableHead>
+                      <TableHead>Dept</TableHead>
+                      <TableHead>Year</TableHead>
+                      <TableHead>Quiz Score</TableHead>
+                      <TableHead>Activity Score</TableHead>
+                      <TableHead>Category</TableHead>
+                      <TableHead>Risk</TableHead>
+                    </TableRow>
+                  </TableHeader>
+                  <TableBody>
+                    {filteredStudents.map(s => (
+                      <TableRow key={s.id}>
+                        <TableCell className="font-medium text-sm">{s.name}</TableCell>
+                        <TableCell className="text-xs text-muted-foreground font-mono">{s.registerNumber}</TableCell>
+                        <TableCell><Badge variant="secondary" className="text-[10px]">{s.department}</Badge></TableCell>
+                        <TableCell className="text-sm">{s.year}</TableCell>
+                        <TableCell>
+                          <div className="flex items-center gap-1.5">
+                            <span className={`font-semibold text-sm ${s.quizAvg >= 80 ? 'text-green-600 dark:text-green-400' : s.quizAvg >= 60 ? 'text-yellow-600 dark:text-yellow-400' : 'text-destructive'}`}>
+                              {s.quizAvg}%
+                            </span>
+                            {s.quizAvg >= 80 ? <TrendingUp className="w-3 h-3 text-green-500" /> : s.quizAvg < 60 ? <TrendingDown className="w-3 h-3 text-destructive" /> : null}
+                          </div>
+                        </TableCell>
+                        <TableCell>
+                          <div className="flex items-center gap-2">
+                            <Progress value={s.activityScore} className="h-1.5 w-16" />
+                            <span className="text-xs font-medium">{s.activityScore}</span>
+                          </div>
+                        </TableCell>
+                        <TableCell>
+                          <Badge className={`text-[10px] ${categoryColors[s.category]}`}>{s.category}</Badge>
+                        </TableCell>
+                        <TableCell>
+                          <Badge className={`text-[10px] ${riskColors[s.riskLevel]}`}>
+                            {s.riskLevel === 'high' ? '🔴 High' : s.riskLevel === 'medium' ? '🟡 Medium' : '🟢 Low'}
+                          </Badge>
+                        </TableCell>
+                      </TableRow>
+                    ))}
+                  </TableBody>
+                </Table>
+              </div>
+              <p className="text-xs text-muted-foreground mt-3">
+                Showing {filteredStudents.length} of {enrichedStudents.length} students • Weighted: Quiz 40% | Coding 25% | Video 15% | Assignments 20%
+              </p>
+            </div>
+          </TabsContent>
 
           {/* Quizzes Tab */}
           <TabsContent value="quizzes" className="mt-4">
@@ -276,75 +453,6 @@ export default function TeacherDashboard() {
             </div>
           </TabsContent>
 
-          {/* Students Tab */}
-          <TabsContent value="students" className="mt-4">
-            <div className="stat-card">
-              <div className="flex items-center justify-between mb-4">
-                <h3 className="font-display font-semibold">Student Progress</h3>
-              </div>
-              <div className="overflow-x-auto">
-                <Table>
-                  <TableHeader>
-                    <TableRow>
-                      <TableHead>Student</TableHead>
-                      <TableHead>Course</TableHead>
-                      <TableHead>Progress</TableHead>
-                      <TableHead>Quiz Avg</TableHead>
-                      <TableHead>Last Active</TableHead>
-                      <TableHead>Status</TableHead>
-                    </TableRow>
-                  </TableHeader>
-                  <TableBody>
-                    {studentProgress.map(sp => {
-                      const course = coursesList.find(c => c.id === sp.courseId);
-                      return (
-                        <TableRow key={sp.studentId}>
-                          <TableCell className="font-medium">{sp.studentName}</TableCell>
-                          <TableCell className="text-sm">{course?.title}</TableCell>
-                          <TableCell>
-                            <div className="flex items-center gap-2">
-                              <Progress value={sp.progress} className="h-1.5 w-20" />
-                              <span className="text-xs">{sp.progress}%</span>
-                            </div>
-                          </TableCell>
-                          <TableCell>
-                            <span className={sp.quizAverage < 60 ? 'text-destructive font-medium' : ''}>{sp.quizAverage}%</span>
-                          </TableCell>
-                          <TableCell className="text-sm text-muted-foreground">{sp.lastActive}</TableCell>
-                          <TableCell>
-                            <Badge variant={sp.quizAverage >= 80 ? 'default' : sp.quizAverage >= 60 ? 'secondary' : 'destructive'}>
-                              {sp.quizAverage >= 80 ? 'Excellent' : sp.quizAverage >= 60 ? 'Good' : 'At Risk'}
-                            </Badge>
-                          </TableCell>
-                        </TableRow>
-                      );
-                    })}
-                  </TableBody>
-                </Table>
-              </div>
-            </div>
-
-            {/* Weak Students Alert */}
-            {weakStudents.length > 0 && (
-              <div className="stat-card border-destructive/20 mt-4">
-                <h3 className="font-display font-semibold mb-4 flex items-center gap-2">
-                  <AlertTriangle className="w-4 h-4 text-destructive" /> Students Needing Attention
-                </h3>
-                <div className="space-y-3">
-                  {weakStudents.map(s => (
-                    <div key={s.studentId} className="flex items-center justify-between p-3 rounded-lg bg-destructive/5">
-                      <div>
-                        <p className="font-medium text-sm">{s.studentName}</p>
-                        <p className="text-xs text-muted-foreground">Quiz avg: {s.quizAverage}%</p>
-                      </div>
-                      <Button size="sm" variant="outline">Reach Out</Button>
-                    </div>
-                  ))}
-                </div>
-              </div>
-            )}
-          </TabsContent>
-
           {/* Analytics Tab */}
           <TabsContent value="analytics" className="mt-4">
             <div className="grid lg:grid-cols-2 gap-6">
@@ -419,7 +527,6 @@ export default function TeacherDashboard() {
             <DialogDescription>Build your quiz with multiple choice questions.</DialogDescription>
           </DialogHeader>
           <div className="space-y-5 py-2">
-            {/* Quiz info */}
             <div className="grid grid-cols-2 gap-3">
               <div className="space-y-2 col-span-2">
                 <Label>Quiz Title *</Label>
@@ -440,7 +547,6 @@ export default function TeacherDashboard() {
               </div>
             </div>
 
-            {/* Added questions */}
             {questions.length > 0 && (
               <div>
                 <Label className="mb-2 block">Added Questions ({questions.length})</Label>
@@ -457,7 +563,6 @@ export default function TeacherDashboard() {
               </div>
             )}
 
-            {/* Add question form */}
             <div className="border border-border rounded-xl p-4 space-y-3">
               <Label className="text-primary font-semibold">Add Question</Label>
               <Input value={currentQuestion.question} onChange={e => setCurrentQuestion(p => ({ ...p, question: e.target.value }))}

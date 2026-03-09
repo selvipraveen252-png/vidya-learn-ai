@@ -3,10 +3,12 @@ import { DashboardLayout } from '@/layouts/DashboardLayout';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
-import { Play, RotateCcw, Sparkles, Terminal, Code2, Loader2 } from 'lucide-react';
+import { Play, RotateCcw, Sparkles, Terminal, Code2, Loader2, Bug, Lightbulb, Wand2 } from 'lucide-react';
 import { useAuth } from '@/hooks/useAuth';
 import { supabase } from '@/integrations/supabase/client';
 import { toast } from '@/hooks/use-toast';
+import { streamChat } from '@/lib/streamChat';
+import ReactMarkdown from 'react-markdown';
 
 const LANGUAGES = [
   { id: 'python', label: 'Python', pistonId: 'python', version: '3.10.0', template: 'print("Hello, VidhyaAI!")' },
@@ -16,14 +18,17 @@ const LANGUAGES = [
   { id: 'cpp', label: 'C++', pistonId: 'c++', version: '10.2.0', template: '#include <iostream>\nusing namespace std;\nint main() {\n  cout << "Hello, VidhyaAI!" << endl;\n  return 0;\n}' },
 ];
 
+type AIMode = 'review' | 'explain' | 'fix' | 'optimize';
+
 export default function CodingLabPage() {
   const { user } = useAuth();
   const [language, setLanguage] = useState('python');
   const [code, setCode] = useState(LANGUAGES[0].template);
   const [output, setOutput] = useState('');
   const [running, setRunning] = useState(false);
-  const [reviewing, setReviewing] = useState(false);
-  const [review, setReview] = useState('');
+  const [aiLoading, setAiLoading] = useState(false);
+  const [aiResult, setAiResult] = useState('');
+  const [aiMode, setAiMode] = useState<AIMode>('review');
 
   const lang = LANGUAGES.find(l => l.id === language)!;
 
@@ -32,12 +37,12 @@ export default function CodingLabPage() {
     const l = LANGUAGES.find(l => l.id === val)!;
     setCode(l.template);
     setOutput('');
-    setReview('');
+    setAiResult('');
   };
 
   const runCode = useCallback(async () => {
     setRunning(true);
-    setOutput('');
+    setOutput('Running...');
     try {
       const res = await fetch('https://emkc.org/api/v2/piston/execute', {
         method: 'POST',
@@ -52,42 +57,56 @@ export default function CodingLabPage() {
       const out = data.run?.output || data.run?.stderr || 'No output';
       setOutput(out);
 
-      // Save submission
       if (user) {
         await supabase.from('coding_submissions').insert({
           user_id: user.id,
-          language: language,
+          language,
           code,
           output: out,
           status: data.run?.code === 0 ? 'success' : 'error',
         });
       }
     } catch {
-      setOutput('Error: Could not connect to code execution service.');
+      setOutput('Error: Could not connect to code execution service. Please try again.');
     }
     setRunning(false);
   }, [code, lang, language, user]);
 
-  const aiReview = useCallback(async () => {
-    setReviewing(true);
-    setReview('');
+  const aiAction = useCallback(async (mode: AIMode) => {
+    setAiLoading(true);
+    setAiResult('');
+    setAiMode(mode);
+
+    const prompts: Record<AIMode, string> = {
+      review: `Review this ${lang.label} code. Give brief feedback on correctness, style, and suggestions:\n\n\`\`\`${lang.id}\n${code}\n\`\`\``,
+      explain: `Explain this ${lang.label} code line by line in simple terms. What does each part do?\n\n\`\`\`${lang.id}\n${code}\n\`\`\``,
+      fix: `This ${lang.label} code has errors or issues. Find bugs, fix them, and show the corrected code with explanation:\n\n\`\`\`${lang.id}\n${code}\n\`\`\`${output ? `\n\nOutput/Error:\n\`\`\`\n${output}\n\`\`\`` : ''}`,
+      optimize: `Optimize this ${lang.label} code for better performance, readability, and best practices. Show the improved version:\n\n\`\`\`${lang.id}\n${code}\n\`\`\``,
+    };
+
     try {
-      const { data, error } = await supabase.functions.invoke('chat', {
-        body: {
-          messages: [
-            { role: 'user', content: `Review this ${lang.label} code. Give brief feedback on correctness, style, and suggestions:\n\n\`\`\`${lang.id}\n${code}\n\`\`\`` },
-          ],
+      let result = '';
+      await streamChat({
+        messages: [{ role: 'user', content: prompts[mode] }],
+        onDelta: (chunk) => {
+          result += chunk;
+          setAiResult(result);
         },
+        onDone: () => {},
       });
-      if (error) throw error;
-      // Non-streaming response
-      const text = typeof data === 'string' ? data : data?.choices?.[0]?.message?.content || 'No review available.';
-      setReview(text);
     } catch {
-      toast({ title: 'AI Review failed', description: 'Try again later', variant: 'destructive' });
+      toast({ title: 'AI action failed', description: 'Try again later', variant: 'destructive' });
+      setAiResult('Failed to get AI response. Please try again.');
     }
-    setReviewing(false);
-  }, [code, lang]);
+    setAiLoading(false);
+  }, [code, lang, output]);
+
+  const modeLabels: Record<AIMode, { label: string; icon: typeof Sparkles }> = {
+    review: { label: 'Review', icon: Sparkles },
+    explain: { label: 'Explain', icon: Lightbulb },
+    fix: { label: 'Fix Errors', icon: Bug },
+    optimize: { label: 'Optimize', icon: Wand2 },
+  };
 
   return (
     <DashboardLayout>
@@ -110,14 +129,13 @@ export default function CodingLabPage() {
               {running ? <Loader2 className="w-4 h-4 animate-spin" /> : <Play className="w-4 h-4" />}
               Run
             </Button>
-            <Button variant="outline" onClick={() => { setCode(lang.template); setOutput(''); setReview(''); }}>
+            <Button variant="outline" onClick={() => { setCode(lang.template); setOutput(''); setAiResult(''); }}>
               <RotateCcw className="w-4 h-4" />
             </Button>
           </div>
         </div>
 
         <div className="grid lg:grid-cols-2 gap-4">
-          {/* Code Editor */}
           <Card className="glass-card">
             <CardHeader className="pb-2">
               <CardTitle className="text-sm font-medium text-muted-foreground flex items-center gap-2">
@@ -134,7 +152,6 @@ export default function CodingLabPage() {
             </CardContent>
           </Card>
 
-          {/* Output Console */}
           <Card className="glass-card">
             <CardHeader className="pb-2">
               <CardTitle className="text-sm font-medium text-muted-foreground flex items-center gap-2">
@@ -143,26 +160,51 @@ export default function CodingLabPage() {
             </CardHeader>
             <CardContent>
               <pre className="w-full h-80 bg-sidebar text-sidebar-foreground font-mono text-sm p-4 rounded-xl border border-sidebar-border overflow-auto whitespace-pre-wrap">
-                {output || 'Run your code to see output here...'}
+                {output || 'Click "Run" to execute your code...'}
               </pre>
             </CardContent>
           </Card>
         </div>
 
-        {/* AI Review */}
+        {/* AI Assistant */}
         <Card className="glass-card">
           <CardHeader className="pb-2 flex flex-row items-center justify-between">
             <CardTitle className="text-sm font-medium text-muted-foreground flex items-center gap-2">
-              <Sparkles className="w-4 h-4 text-primary" /> AI Code Review
+              <Sparkles className="w-4 h-4 text-primary" /> AI Coding Assistant
             </CardTitle>
-            <Button size="sm" variant="outline" onClick={aiReview} disabled={reviewing} className="gap-2">
-              {reviewing ? <Loader2 className="w-4 h-4 animate-spin" /> : <Sparkles className="w-4 h-4" />}
-              Get AI Review
-            </Button>
+            <div className="flex gap-2 flex-wrap">
+              {(Object.keys(modeLabels) as AIMode[]).map(mode => {
+                const { label, icon: Icon } = modeLabels[mode];
+                return (
+                  <Button
+                    key={mode}
+                    size="sm"
+                    variant={aiMode === mode && aiResult ? 'default' : 'outline'}
+                    onClick={() => aiAction(mode)}
+                    disabled={aiLoading}
+                    className="gap-1.5"
+                  >
+                    {aiLoading && aiMode === mode ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Icon className="w-3.5 h-3.5" />}
+                    {label}
+                  </Button>
+                );
+              })}
+            </div>
           </CardHeader>
           <CardContent>
-            <div className="bg-accent/30 rounded-xl p-4 min-h-[80px] text-sm whitespace-pre-wrap">
-              {review || 'Click "Get AI Review" after writing your code to receive feedback.'}
+            <div className="bg-accent/30 rounded-xl p-4 min-h-[100px] text-sm overflow-auto max-h-[400px]">
+              {aiResult ? (
+                <div className="prose prose-sm max-w-none dark:prose-invert">
+                  <ReactMarkdown>{aiResult}</ReactMarkdown>
+                </div>
+              ) : aiLoading ? (
+                <div className="flex items-center gap-2 text-muted-foreground">
+                  <Loader2 className="w-4 h-4 animate-spin" />
+                  <span>AI is analyzing your code...</span>
+                </div>
+              ) : (
+                <span className="text-muted-foreground">Click any AI action above to get feedback on your code.</span>
+              )}
             </div>
           </CardContent>
         </Card>
