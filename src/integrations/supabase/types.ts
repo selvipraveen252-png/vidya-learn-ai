@@ -14,6 +14,68 @@ export type Database = {
   }
   public: {
     Tables: {
+      batch_requests: {
+        Row: {
+          batch_id: string
+          created_at: string | null
+          id: string
+          status: string
+          student_id: string
+        }
+        Insert: {
+          batch_id: string
+          created_at?: string | null
+          id?: string
+          status?: string
+          student_id: string
+        }
+        Update: {
+          batch_id?: string
+          created_at?: string | null
+          id?: string
+          status?: string
+          student_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "batch_requests_batch_id_fkey"
+            columns: ["batch_id"]
+            isOneToOne: false
+            referencedRelation: "teacher_batches"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      coding_submissions: {
+        Row: {
+          code: string
+          created_at: string | null
+          id: string
+          language: string
+          output: string | null
+          status: string | null
+          user_id: string
+        }
+        Insert: {
+          code: string
+          created_at?: string | null
+          id?: string
+          language: string
+          output?: string | null
+          status?: string | null
+          user_id: string
+        }
+        Update: {
+          code?: string
+          created_at?: string | null
+          id?: string
+          language?: string
+          output?: string | null
+          status?: string | null
+          user_id?: string
+        }
+        Relationships: []
+      }
       courses: {
         Row: {
           category: string | null
@@ -224,6 +286,39 @@ export type Database = {
           },
         ]
       }
+      portfolio_items: {
+        Row: {
+          badge_url: string | null
+          completed_at: string | null
+          created_at: string | null
+          description: string | null
+          id: string
+          title: string
+          type: string
+          user_id: string
+        }
+        Insert: {
+          badge_url?: string | null
+          completed_at?: string | null
+          created_at?: string | null
+          description?: string | null
+          id?: string
+          title: string
+          type?: string
+          user_id: string
+        }
+        Update: {
+          badge_url?: string | null
+          completed_at?: string | null
+          created_at?: string | null
+          description?: string | null
+          id?: string
+          title?: string
+          type?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
       profiles: {
         Row: {
           avatar_url: string | null
@@ -278,6 +373,72 @@ export type Database = {
         }
         Relationships: []
       }
+      student_performance: {
+        Row: {
+          assignments_completed: number | null
+          category: string
+          coding_challenges: number | null
+          id: string
+          quiz_avg: number | null
+          student_id: string
+          thinking_profile: string | null
+          total_attempts: number | null
+          updated_at: string | null
+          video_watch_hours: number | null
+        }
+        Insert: {
+          assignments_completed?: number | null
+          category?: string
+          coding_challenges?: number | null
+          id?: string
+          quiz_avg?: number | null
+          student_id: string
+          thinking_profile?: string | null
+          total_attempts?: number | null
+          updated_at?: string | null
+          video_watch_hours?: number | null
+        }
+        Update: {
+          assignments_completed?: number | null
+          category?: string
+          coding_challenges?: number | null
+          id?: string
+          quiz_avg?: number | null
+          student_id?: string
+          thinking_profile?: string | null
+          total_attempts?: number | null
+          updated_at?: string | null
+          video_watch_hours?: number | null
+        }
+        Relationships: []
+      }
+      teacher_batches: {
+        Row: {
+          created_at: string | null
+          description: string | null
+          id: string
+          max_students: number | null
+          name: string
+          teacher_id: string
+        }
+        Insert: {
+          created_at?: string | null
+          description?: string | null
+          id?: string
+          max_students?: number | null
+          name: string
+          teacher_id: string
+        }
+        Update: {
+          created_at?: string | null
+          description?: string | null
+          id?: string
+          max_students?: number | null
+          name?: string
+          teacher_id?: string
+        }
+        Relationships: []
+      }
       user_roles: {
         Row: {
           id: string
@@ -293,6 +454,36 @@ export type Database = {
           id?: string
           role?: Database["public"]["Enums"]["app_role"]
           user_id?: string
+        }
+        Relationships: []
+      }
+      video_bookmarks: {
+        Row: {
+          channel: string | null
+          created_at: string | null
+          id: string
+          thumbnail: string | null
+          title: string
+          user_id: string
+          video_id: string
+        }
+        Insert: {
+          channel?: string | null
+          created_at?: string | null
+          id?: string
+          thumbnail?: string | null
+          title: string
+          user_id: string
+          video_id: string
+        }
+        Update: {
+          channel?: string | null
+          created_at?: string | null
+          id?: string
+          thumbnail?: string | null
+          title?: string
+          user_id?: string
+          video_id?: string
         }
         Relationships: []
       }
