@@ -20,7 +20,7 @@ import { toast } from '@/hooks/use-toast';
 import { Course } from '@/types';
 
 // Weighted scoring for student classification
-function classifyStudent(student: typeof enrichedStudents[0]) {
+function classifyStudent(student: { quizAvg: number; codingChallenges: number; videoHours: number; assignmentsCompleted: number }) {
   // Weights: Quiz=40%, Coding=25%, Video=15%, Assignments=20%
   const quizScore = student.quizAvg;
   const codingScore = Math.min(student.codingChallenges * 10, 100);
