@@ -93,7 +93,7 @@ Before you begin, ensure you have the following installed:
 ### 1. Clone the Repository
 
 ```bash
-git clone https://github.com/yourusername/vidya-learn-ai.git
+git clone https://github.com/selvipraveen252-png/vidya-learn-ai.git
 cd vidya-learn-ai
 ```
 
