@@ -22,7 +22,6 @@ import QuizTakePage from "./pages/QuizTakePage";
 import NotesPage from "./pages/NotesPage";
 import LearningPathPage from "./pages/LearningPathPage";
 import AIInterviewPage from "./pages/AIInterviewPage";
-import CodingLabPage from "./pages/CodingLabPage";
 import VideoLibraryPage from "./pages/VideoLibraryPage";
 import PortfolioPage from "./pages/PortfolioPage";
 import BatchesPage from "./pages/BatchesPage";
@@ -57,7 +56,6 @@ const App = () => (
             <Route path="/notes" element={<ProtectedRoute><NotesPage /></ProtectedRoute>} />
             <Route path="/learning-path" element={<ProtectedRoute><LearningPathPage /></ProtectedRoute>} />
             <Route path="/ai-interview" element={<ProtectedRoute><AIInterviewPage /></ProtectedRoute>} />
-            <Route path="/coding-lab" element={<ProtectedRoute><CodingLabPage /></ProtectedRoute>} />
             <Route path="/video-library" element={<ProtectedRoute><VideoLibraryPage /></ProtectedRoute>} />
             <Route path="/portfolio" element={<ProtectedRoute><PortfolioPage /></ProtectedRoute>} />
             <Route path="/batches" element={<ProtectedRoute><BatchesPage /></ProtectedRoute>} />

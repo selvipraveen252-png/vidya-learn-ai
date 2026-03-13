@@ -69,8 +69,8 @@ export default function PortfolioPage() {
         </div>
 
         {/* Stats Grid */}
-        <div className="grid grid-cols-2 md:grid-cols-3 gap-3">
-          {stats.map(s => (
+        <div className="grid grid-cols-2 md:grid-cols-2 lg:grid-cols-4 gap-3">
+          {stats.slice(0, 4).map(s => (
             <Card key={s.label} className="glass-card text-center p-4">
               <s.icon className={`w-6 h-6 mx-auto mb-1.5 ${s.color}`} />
               <p className="text-2xl font-bold">{s.value}</p>
@@ -105,31 +105,6 @@ export default function PortfolioPage() {
           </CardContent>
         </Card>
 
-        {/* Recent Code Submissions */}
-        <Card className="glass-card">
-          <CardHeader>
-            <CardTitle className="text-base flex items-center gap-2"><Code2 className="w-5 h-5 text-primary" /> Recent Code Submissions</CardTitle>
-          </CardHeader>
-          <CardContent>
-            {submissions.length === 0 ? (
-              <p className="text-sm text-muted-foreground text-center py-6">Submit code in the Coding Lab to build your coding portfolio!</p>
-            ) : (
-              <div className="space-y-2">
-                {submissions.map((s: any) => (
-                  <div key={s.id} className="flex items-center justify-between p-3 rounded-xl bg-accent/20 border border-border/50">
-                    <div className="flex items-center gap-2">
-                      <Badge variant="secondary" className="text-[10px] uppercase">{s.language}</Badge>
-                      <span className="text-xs text-muted-foreground">{new Date(s.created_at).toLocaleDateString()}</span>
-                    </div>
-                    <Badge variant={s.status === 'success' ? 'default' : 'destructive'} className="text-[10px]">
-                      {s.status}
-                    </Badge>
-                  </div>
-                ))}
-              </div>
-            )}
-          </CardContent>
-        </Card>
       </div>
     </DashboardLayout>
   );

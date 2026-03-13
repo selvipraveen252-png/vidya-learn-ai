@@ -17,7 +17,6 @@ const studentNav = [
   { title: 'My Courses', url: '/courses', icon: BookOpen },
   { title: 'Video Library', url: '/video-library', icon: Video },
   { title: 'AI Tutor', url: '/ai-interview', icon: Brain },
-  { title: 'Coding Lab', url: '/coding-lab', icon: Code2 },
   { title: 'Concept Visualizer', url: '/concept-visualizer', icon: Eye },
   { title: 'Games', url: '/games', icon: Gamepad2 },
   { title: 'Notes', url: '/notes', icon: StickyNote },
